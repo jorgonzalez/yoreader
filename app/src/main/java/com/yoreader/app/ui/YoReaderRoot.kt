@@ -64,6 +64,8 @@ import com.yoreader.app.ui.shell.BottomBar
 import com.yoreader.app.ui.shell.BottomTab
 import com.yoreader.app.ui.shell.NowPlayingBar
 import com.yoreader.app.ui.sources.SourcesScreen
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -143,6 +145,8 @@ fun YoReaderRoot(
     val scope = rememberCoroutineScope()
     var showNewGroup by rememberSaveable { mutableStateOf(false) }
     var showAddSource by rememberSaveable { mutableStateOf(false) }
+    // Tapping Home while Latest is already shown scrolls its list to the top.
+    val latestToTop = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
@@ -205,7 +209,9 @@ fun YoReaderRoot(
                     onSelect = { tab ->
                         closeDrawerThen {
                             when (tab) {
-                                BottomTab.LATEST -> navController.openFromMenu(ROUTE_LATEST)
+                                BottomTab.LATEST ->
+                                    if (selectedTab == BottomTab.LATEST) latestToTop.tryEmit(Unit)
+                                    else navController.openFromMenu(ROUTE_LATEST)
                                 BottomTab.SAVED -> navController.openFromMenu(ROUTE_SAVED)
                                 BottomTab.SEARCH -> navController.openFromMenu(ROUTE_SEARCH)
                             }
@@ -273,6 +279,7 @@ fun YoReaderRoot(
                         noSources = sources?.isEmpty() == true,
                         refreshing = refreshing,
                         navController = navController,
+                        scrollToTop = latestToTop,
                     )
                 }
 
@@ -575,6 +582,7 @@ private fun ArticleList(
     navController: NavHostController,
     onEditGroup: (() -> Unit)? = null,
     onAddSource: (() -> Unit)? = null,
+    scrollToTop: Flow<Unit>? = null,
 ) {
     val listVm: ArticlesViewModel = viewModel()
     val articles by listVm.articles.collectAsStateWithLifecycle()
@@ -602,5 +610,6 @@ private fun ArticleList(
         onMarkAllRead = if (listVm.hasUnreadFilter) listVm::markAllRead else null,
         onEditGroup = onEditGroup,
         onAddSource = onAddSource,
+        scrollToTop = scrollToTop,
     )
 }

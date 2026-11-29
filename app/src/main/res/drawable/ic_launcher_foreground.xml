@@ -2,8 +2,8 @@
 <!-- Launcher icon foreground: a folded newspaper with a headline, the RSS sign and
      lines of text, in yolibro's flat style (cream and orange on teal,
      ic_launcher_background). 108dp canvas; the launcher mask shows roughly the
-     central 72dp, and everything stays inside the 66dp safe zone. The RSS sign keeps
-     the logo's proportions: unit 2.4, dot at the arcs' centre + (1, -1) units. -->
+     central 72dp, and everything stays inside the 66dp safe zone. As in the RSS logo,
+     the dot's left and bottom edges line up with the waves' ends. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -25,10 +25,10 @@
     <!-- RSS sign -->
     <path
         android:fillColor="#F2A541"
-        android:pathData="M37,61.6 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 z" />
+        android:pathData="M36.7,60.1 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 z" />
     <path
-        android:pathData="M37,55.6 A8.4,8.4 0 0 1 45.4,64 M37,50.8 A13.2,13.2 0 0 1 50.2,64"
-        android:strokeWidth="2.4"
+        android:pathData="M38,54 A7,7 0 0 1 45,61 M38,49 A12,12 0 0 1 50,61"
+        android:strokeWidth="2.6"
         android:strokeColor="#F2A541"
         android:strokeLineCap="round" />
     <!-- Lines of text -->

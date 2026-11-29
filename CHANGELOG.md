@@ -6,6 +6,8 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Tap the home icon again while you're on Latest to jump back to the top of
+  the list.
 - Uses less battery after reading aloud: the speech engine is now shut down a minute
   after reading stops or is paused (it used to stay running at high priority until
   the app was closed), and starts again in under a second on the next Listen.

@@ -2,6 +2,8 @@ package com.yoreader.app.tts
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -13,6 +15,10 @@ import java.util.Locale
 /**
  * Reads one article at a time with Android's TextToSpeech. App-wide (lives in the
  * Application), so reading continues while the user moves around the app.
+ *
+ * The speech engine runs in its own process, which Android keeps at high priority for
+ * as long as the app holds it. So the engine is shut down [RELEASE_AFTER_MS] after
+ * reading stops, pauses or fails, and started again (in under a second) when needed.
  */
 class ArticleSpeaker(
     context: Context,
@@ -69,6 +75,9 @@ class ArticleSpeaker(
     private var engineReady = false
     /** Runs once the engine has initialized. */
     private var pendingStart: (() -> Unit)? = null
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val releaseEngine = Runnable { releaseIfIdle() }
 
     private var chunks: List<String> = emptyList()
     /** For each chunk: its paragraph (index into title + paragraphs), and where in it it starts. */
@@ -146,6 +155,7 @@ class ArticleSpeaker(
         tts?.stop()
         resumeOffset = currentResumePoint(s.position)
         _state.update { it.copy(status = Status.PAUSED) }
+        releaseLater()
     }
 
     /** Continues from the sentence (or word) that was interrupted. */
@@ -163,6 +173,7 @@ class ArticleSpeaker(
         pendingStart = null
         tts?.stop()
         _state.value = State()
+        releaseLater()
     }
 
     fun faster() = setRate(SpeechRate.faster(_rate.value))
@@ -228,6 +239,7 @@ class ArticleSpeaker(
     /** Asks the speech engine which voices this phone has (result in [voices]). */
     fun checkVoices() {
         if (engineReady) updateVoices() else startEngine()
+        if (!_state.value.isActive) releaseLater()
     }
 
     private fun updateVoices() {
@@ -261,6 +273,7 @@ class ArticleSpeaker(
     fun clearError() = _state.update { it.copy(error = null) }
 
     private fun withEngine(action: () -> Unit) {
+        handler.removeCallbacks(releaseEngine)
         val engine = tts
         if (engine != null && engineReady) {
             action()
@@ -274,7 +287,10 @@ class ArticleSpeaker(
     /** Creates the engine (once); runs [pendingStart] when it's ready. */
     private fun startEngine() {
         if (tts != null) return
-        tts = TextToSpeech(appContext) { status ->
+        var created: TextToSpeech? = null
+        created = TextToSpeech(appContext) { status ->
+            // Released before it finished starting: a newer engine (or none) is in use.
+            if (tts !== created) return@TextToSpeech
             if (status == TextToSpeech.SUCCESS) {
                 engineReady = true
                 tts?.setAudioAttributes(
@@ -293,6 +309,7 @@ class ArticleSpeaker(
                 fail("Text-to-speech isn't available on this device")
             }
         }
+        tts = created
     }
 
     private fun currentResumePoint(index: Int): Int =
@@ -320,6 +337,7 @@ class ArticleSpeaker(
         if (first >= chunks.size) {
             session++
             _state.value = State()
+            releaseLater()
             return
         }
         spokenOffset = start
@@ -343,6 +361,28 @@ class ArticleSpeaker(
     private fun fail(message: String) {
         session++
         _state.value = State(error = message)
+        releaseLater()
+    }
+
+    /** Shuts the engine down after [RELEASE_AFTER_MS], unless it's needed again by then. */
+    private fun releaseLater() {
+        handler.removeCallbacks(releaseEngine)
+        handler.postDelayed(releaseEngine, RELEASE_AFTER_MS)
+    }
+
+    private fun releaseIfIdle() {
+        val status = _state.value.status
+        if (status == Status.SPEAKING || status == Status.PREPARING || pendingStart != null) return
+        val engine = tts ?: return
+        session++ // nothing from the old engine should act after this
+        tts = null
+        engineReady = false
+        try {
+            engine.shutdown()
+        } catch (e: Exception) {
+            Log.w(TAG, "Speech engine shutdown failed", e)
+        }
+        Log.d(TAG, "Released the speech engine")
     }
 
     private companion object {
@@ -350,6 +390,8 @@ class ArticleSpeaker(
         const val PREFS = "speech"
         const val KEY_RATE = "rate"
         const val KEY_LANG_PREFIX = "lang:"
+        /** How long the engine is kept after reading stops, for a quick resume. */
+        const val RELEASE_AFTER_MS = 60_000L
     }
 
     /** Utterance ids are "<session>:<chunk index>:<offset of the spoken text in the chunk>". */
@@ -385,6 +427,7 @@ class ArticleSpeaker(
             if (index == chunks.lastIndex) {
                 session++
                 _state.value = State() // finished the article
+                releaseLater()
             }
         }
 

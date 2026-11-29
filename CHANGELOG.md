@@ -6,6 +6,9 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Uses less battery after reading aloud: the speech engine is now shut down a minute
+  after reading stops or is paused (it used to stay running at high priority until
+  the app was closed), and starts again in under a second on the next Listen.
 - New app icon: a newspaper with the RSS sign, in the same flat style and colors
   as yolibro's icon (it replaces the matchstick-cube photo).
 - Share on Nostr also works on pages opened in the app: links you follow from an

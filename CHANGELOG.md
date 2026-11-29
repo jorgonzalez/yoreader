@@ -6,6 +6,8 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- New app icon: a newspaper with the RSS sign, in the same flat style and colors
+  as yolibro's icon (it replaces the matchstick-cube photo).
 - Share on Nostr also works on pages opened in the app: links you follow from an
   article and pages sent from your browser (it used to be offered only for feed
   articles).

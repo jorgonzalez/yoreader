@@ -1,31 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon foreground: the RSS badge over the matchstick-cube photo
-     (drawable-nodpi/ic_launcher_photo). 108dp canvas; the launcher mask shows
-     roughly the central 72dp, and the badge stays inside the 66dp safe zone. -->
+<!-- Launcher icon foreground: a folded newspaper with a headline, the RSS sign and
+     lines of text, in yolibro's flat style (cream and orange on teal,
+     ic_launcher_background). 108dp canvas; the launcher mask shows roughly the
+     central 72dp, and everything stays inside the 66dp safe zone. As in the RSS logo,
+     the dot's left and bottom edges line up with the waves' ends. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Thin light ring to lift the badge off the photo -->
+    <!-- Front page, and the folded back pages behind it -->
     <path
-        android:fillColor="#F2F2F2"
-        android:pathData="M59.8,69 a11.2,11.2 0 1,0 22.4,0 a11.2,11.2 0 1,0 -22.4,0 Z" />
+        android:fillColor="#F5EBDD"
+        android:pathData="M30,34 h44 v38 a6,6 0 0 1 -6,6 h-34 a6,6 0 0 1 -6,-6 z" />
     <path
-        android:fillColor="#F78422"
-        android:pathData="M60.8,69 a10.2,10.2 0 1,0 20.4,0 a10.2,10.2 0 1,0 -20.4,0 Z" />
+        android:fillColor="#F5EBDD"
+        android:fillAlpha="0.6"
+        android:pathData="M74,46 h6 v26 a6,6 0 0 1 -6,6 z" />
+    <!-- Headline -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M65.6,71.1 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 Z" />
+        android:fillColor="#1E5F74"
+        android:pathData="M37,39 h30 a2,2 0 0 1 2,2 v1 a2,2 0 0 1 -2,2 h-30 a2,2 0 0 1 -2,-2 v-1 a2,2 0 0 1 2,-2 z" />
+    <!-- RSS sign -->
     <path
-        android:pathData="M65.8,67 A5.6,5.6 0 0 1 71.4,72.6"
-        android:strokeWidth="2"
-        android:strokeColor="#FFFFFF"
+        android:fillColor="#F2A541"
+        android:pathData="M36.7,60.1 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 z" />
+    <path
+        android:pathData="M38,54 A7,7 0 0 1 45,61 M38,49 A12,12 0 0 1 50,61"
+        android:strokeWidth="2.6"
+        android:strokeColor="#F2A541"
         android:strokeLineCap="round" />
+    <!-- Lines of text -->
     <path
-        android:pathData="M65.8,62.8 A9.8,9.8 0 0 1 75.6,72.6"
+        android:pathData="M54,51 h15 M54,57 h15 M54,63 h15 M35,70 h34"
         android:strokeWidth="2"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#1E5F74"
         android:strokeLineCap="round" />
 </vector>

@@ -4,7 +4,7 @@ Versions are `major.minor.patch`, set in `app/build.gradle.kts` (`appVersionName
 The build number (Android `versionCode`) is the number of git commits, and every
 build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.13.0 - 2026-11-29
 
 - The first word after starting, resuming or jumping is no longer clipped: a quarter
   second of silence lets the audio output (Bluetooth especially) wake up first.

@@ -64,7 +64,8 @@ Everything below works and is in version 0.12.0 unless marked otherwise.
   their unread counts; new group; manage sources; an "Add source" button at the
   bottom, with the version and build below it.
 - **Latest** (start screen): the newest 20 unread articles that aren't saved, from
-  all sources. Pull to refresh.
+  all sources. Pull to refresh. Tapping the home icon while Latest is open scrolls
+  back to the top of the list.
 - **Swipes** on any article list: left toggles read, right toggles "saved for
   later" (a second right swipe un-saves). The card must move at least 20% of its
   width. It springs back showing its new state, and if it no longer belongs in the

@@ -53,6 +53,7 @@ import com.yoreader.app.data.ArticleListRow
 import com.yoreader.app.ui.components.ConfirmDialog
 import com.yoreader.app.ui.components.EmptyState
 import com.yoreader.app.ui.components.RefreshAction
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -86,6 +87,8 @@ fun ArticlesScreen(
     onEditGroup: (() -> Unit)? = null,
     /** Only for groups: shows an "Add source" button that calls this. */
     onAddSource: (() -> Unit)? = null,
+    /** Each value scrolls the list back to the first article (Home tapped again). */
+    scrollToTop: Flow<Unit>? = null,
 ) {
     var confirmMarkAll by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -94,6 +97,9 @@ fun ArticlesScreen(
     // The whole row is the key, so a later swipe on the changed row still counts.
     var lastSwipe by remember { mutableStateOf<Pair<ArticleListRow, SwipeAction>?>(null) }
     val listState = rememberLazyListState()
+    LaunchedEffect(scrollToTop) {
+        scrollToTop?.collect { listState.animateScrollToItem(0) }
+    }
     // After an undo, the article returns above the rows on screen (the list keeps the
     // current top row in place), so scroll up to it once it's back.
     var restoredId by remember { mutableStateOf<Long?>(null) }

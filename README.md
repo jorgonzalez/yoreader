@@ -125,6 +125,10 @@ Everything below works and is in version 0.13.0 unless marked otherwise.
   remembered), pause/resume and stop on every screen. Speed changes and
   pause/resume continue from the start of the sentence being read (or the current
   word in a very long sentence), using the engine's word-position callbacks.
+  Each start, resume or jump begins with a quarter second of silence, so the audio
+  output (Bluetooth especially) is awake by the first word instead of clipping it.
+  The speech engine is shut down a minute after reading stops or pauses (it runs
+  at high priority and costs battery) and starts again in under a second.
   **Following the text**: in the reader (and in cleaned pages opened from links)
   the paragraph being read is highlighted and kept in view, scrolling smoothly;
   long paragraphs scroll along as they're read. Scrolling by hand stops

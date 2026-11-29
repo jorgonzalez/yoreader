@@ -342,10 +342,13 @@ class ArticleSpeaker(
         }
         spokenOffset = start
         Log.d(TAG, "Reading part ${first + 1}/${chunks.size} from character $start of ${chunks[first].length}")
+        // A moment of silence first: the audio output (Bluetooth especially) wakes up
+        // during it, instead of cutting off the first letters of the first word. Its id
+        // has no chunk index, so the progress listener ignores it.
+        engine.playSilentUtterance(LEAD_IN_MS, TextToSpeech.QUEUE_FLUSH, "$run:lead")
         for (i in first until chunks.size) {
-            val mode = if (i == first) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
             val from = if (i == first) start else 0
-            engine.speak(chunks[i].substring(from), mode, null, "$run:$i:$from")
+            engine.speak(chunks[i].substring(from), TextToSpeech.QUEUE_ADD, null, "$run:$i:$from")
         }
         _state.update { at(it.copy(status = Status.SPEAKING), first, start) }
     }
@@ -392,6 +395,8 @@ class ArticleSpeaker(
         const val KEY_LANG_PREFIX = "lang:"
         /** How long the engine is kept after reading stops, for a quick resume. */
         const val RELEASE_AFTER_MS = 60_000L
+        /** Silence before speech (re)starts, so its first word isn't clipped. */
+        const val LEAD_IN_MS = 250L
     }
 
     /** Utterance ids are "<session>:<chunk index>:<offset of the spoken text in the chunk>". */

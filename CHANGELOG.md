@@ -4,7 +4,7 @@ Versions are `major.minor.patch`, set in `app/build.gradle.kts` (`appVersionName
 The build number (Android `versionCode`) is the number of git commits, and every
 build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.13.2 - 2026-11-30
 
 - Reading aloud no longer jumps up and down on pages where several paragraphs share
   one block (lines split by line breaks, e.g. halondisparado.com): reaching the next

@@ -122,7 +122,7 @@ Everything below works and is in version 0.13.0 unless marked otherwise.
   Spanish blogs declare en-US). A "now playing" bar above the bottom bar shows
   progress, a language button (a tap swaps two languages, a list with more;
   remembered per source: feed, or website for in-app pages), speed − / + (0.5× to 3×,
-  remembered), pause/resume and stop on every screen. Speed changes and
+  remembered per language, as some voices need to go faster than others), pause/resume and stop on every screen. Speed changes and
   pause/resume continue from the start of the sentence being read (or the current
   word in a very long sentence), using the engine's word-position callbacks.
   Each start, resume or jump begins with a quarter second of silence, so the audio

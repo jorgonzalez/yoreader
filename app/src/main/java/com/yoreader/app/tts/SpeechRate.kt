@@ -20,6 +20,9 @@ object SpeechRate {
 
     fun isSlowest(rate: Float) = rate <= STEPS.first() + EPSILON
 
+    /** Where a language's own speed is kept ("rate:es", "rate:pt-BR"). */
+    fun key(lang: String) = "rate:$lang"
+
     /** "1×", "1.25×", "0.9×". */
     fun label(rate: Float): String =
         String.format(Locale.ROOT, "%.2f", rate).trimEnd('0').trimEnd('.') + "×"

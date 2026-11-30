@@ -6,6 +6,9 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Reading aloud follows the text again in Slashdot articles (and other feeds whose
+  text isn't in paragraphs): the paragraph being read is highlighted and kept in
+  view, and the summary shows as separate paragraphs instead of one block.
 - Each read-aloud language keeps its own speed: speeding up the Spanish voice doesn't
   change the English one. Switching language switches to that language's speed (a
   language never adjusted starts at the speed used so far).

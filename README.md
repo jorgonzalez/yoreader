@@ -13,20 +13,20 @@ turns a cluttered web page into readable article text.
 
 ## Download
 
-**[yoreader-0.13.1.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.13.1.apk)**
+**[yoreader-0.13.2.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.13.2.apk)**
 (Android 8.0 or newer). Open it on the phone and allow installing from that source
 when asked. What's in each version: [CHANGELOG.md](CHANGELOG.md). All versions are
 in [releases/](releases/).
 
-SHA-256 of `yoreader-0.13.1.apk`:
+SHA-256 of `yoreader-0.13.2.apk`:
 
 ```
-271d8d172161ca5ac6f9ac770fbc96f23d3850da64a2b5a4e3af3b013ad2d8ad
+ce8f6dcfcd81477792c3b739bca1d67588d0779e0e329831fd1e6e78346ddf21
 ```
 
-To check a download, compare it with the output of `shasum -a 256 yoreader-0.13.1.apk`
-(macOS), `sha256sum yoreader-0.13.1.apk` (Linux) or
-`Get-FileHash yoreader-0.13.1.apk` (Windows PowerShell).
+To check a download, compare it with the output of `shasum -a 256 yoreader-0.13.2.apk`
+(macOS), `sha256sum yoreader-0.13.2.apk` (Linux) or
+`Get-FileHash yoreader-0.13.2.apk` (Windows PowerShell).
 
 ## Features
 
@@ -53,7 +53,7 @@ Coroutines/Flow, OkHttp, WorkManager, Readability4J + jsoup, androidx.media
 
 ## Current state
 
-Everything below works and is in version 0.13.1 unless marked otherwise.
+Everything below works and is in version 0.13.2 unless marked otherwise.
 
 - Gradle project (Kotlin DSL, version catalog), minSdk 26, targetSdk 35
 - Room data model: `Feed`, `FeedGroup`, `FeedGroupCrossRef` (many-to-many),

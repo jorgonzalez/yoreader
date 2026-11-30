@@ -21,6 +21,9 @@ class ReadableHtmlTest {
         assertEquals("2", doc.selectFirst("p")!!.attr(Html.PARAGRAPH_ATTR))
         // Both lines of the div belong to it; the skipped figure stays on screen, unmarked.
         assertEquals("3 4", doc.selectFirst("div")!!.attr(Html.PARAGRAPH_ATTR))
+        // ...with each one's length, so following can find where "cuatro" starts.
+        assertEquals("4 6", doc.selectFirst("div")!!.attr(Html.PARAGRAPH_LENGTHS_ATTR))
+        assertEquals("7", doc.selectFirst("p")!!.attr(Html.PARAGRAPH_LENGTHS_ATTR))
         assertEquals("5", doc.selectFirst("li")!!.attr(Html.PARAGRAPH_ATTR))
         assertTrue(doc.selectFirst("figure img") != null)
         assertFalse(doc.selectFirst("figure")!!.hasAttr(Html.PARAGRAPH_ATTR))

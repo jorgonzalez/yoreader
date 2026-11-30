@@ -177,6 +177,16 @@ internal object ArticleHtml {
             yrEl = el;
           }
           if (!el || !follow) return;
+          // An element can hold several paragraphs (lines split by <br>): progress then
+          // counts through the whole element, so reaching the next one never jumps back.
+          var ids = (el.getAttribute('${Html.PARAGRAPH_ATTR}') || '').split(' ');
+          var lens = (el.getAttribute('${Html.PARAGRAPH_LENGTHS_ATTR}') || '').split(' ').map(Number);
+          var k = ids.indexOf(String(i));
+          if (ids.length > 1 && k >= 0 && lens.length === ids.length) {
+            var total = 0, before = 0;
+            for (var n = 0; n < lens.length; n++) { total += lens[n]; if (n < k) before += lens[n]; }
+            if (total > 0) progress = (before + lens[k] * progress) / total;
+          }
           var r = el.getBoundingClientRect(), h = window.innerHeight, y;
           if (r.height < h * 0.6) {
             if (r.top >= h * 0.08 && r.bottom <= h * 0.85) return;

@@ -4,6 +4,12 @@ Versions are `major.minor.patch`, set in `app/build.gradle.kts` (`appVersionName
 The build number (Android `versionCode`) is the number of git commits, and every
 build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Clean up no longer shows a site's cookie consent text instead of the article
+  (sites using Cookiebot, OneTrust, Didomi and other common consent managers, such
+  as elperiodicodelaenergia.com).
+
 ## 0.13.0 - 2026-11-29
 
 - The first word after starting, resuming or jumping is no longer clipped: a quarter

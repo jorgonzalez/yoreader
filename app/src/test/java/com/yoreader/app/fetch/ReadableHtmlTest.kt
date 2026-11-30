@@ -39,4 +39,29 @@ class ReadableHtmlTest {
         assertEquals("https://a.es/", doc.select("a")[1].attr("href"))
         assertTrue(doc.selectFirst("iframe")!!.hasAttr("sandbox"))
     }
+
+    @Test
+    fun wrapsLooseTextSoEachParagraphCanBeFollowed() {
+        // Slashdot's feed: the summary is bare text with blank lines between paragraphs,
+        // then a link and a <p> footer.
+        val r = Html.readable(
+            "\"Uno,\" writes CNN. \n\n\"Dos <i>y</i> tres.\" \n \nCuatro <a href=\"https://a.es/\">enlace</a>." +
+                "<p>Read more at Slashdot.</p>",
+            firstIndex = 1,
+        )
+        assertEquals(
+            listOf("\"Uno,\" writes CNN.", "\"Dos y tres.\"", "Cuatro enlace.", "Read more at Slashdot."),
+            r.paragraphs,
+        )
+        val ps = Jsoup.parseBodyFragment(r.html).select("p")
+        assertEquals(listOf("1", "2", "3", "4"), ps.map { it.attr(Html.PARAGRAPH_ATTR) })
+        assertEquals("https://a.es/", ps[2].selectFirst("a")!!.attr("href"))
+    }
+
+    @Test
+    fun leavesTextInsideBlocksAlone() {
+        val r = Html.readable("<div>Uno\n\nsigue</div>")
+        assertEquals(listOf("Uno sigue"), r.paragraphs)
+        assertTrue(Jsoup.parseBodyFragment(r.html).select("p").isEmpty())
+    }
 }

@@ -16,6 +16,7 @@ object Html {
     private val TAG = Regex("<[^>]*>")
     private val ENTITY = Regex("&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
     private val WHITESPACE = Regex("\\s+")
+    private val BLANK_LINE = Regex("\n[ \t]*\n\\s*")
 
     private val NAMED = mapOf(
         "amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'",
@@ -80,6 +81,7 @@ object Html {
     fun readable(html: String, firstIndex: Int = 0): Readable {
         val body = Jsoup.parseBodyFragment(html).body()
         removeScripts(body)
+        wrapLooseText(body)
         val skipped = body.select(SKIPPED).toHashSet()
         val paragraphs = mutableListOf<String>()
         val current = StringBuilder()
@@ -121,6 +123,40 @@ object Html {
         }, body)
         endParagraph()
         return Readable(body.html(), paragraphs)
+    }
+
+    /**
+     * Wraps text that sits directly in the body (outside any block, e.g. Slashdot's feed
+     * summaries: plain text with blank lines between paragraphs) in `<p>` elements, one
+     * per paragraph, so each has an element on screen that following can highlight.
+     */
+    private fun wrapLooseText(body: Element) {
+        val run = mutableListOf<Node>()
+        fun flush() {
+            val hasText = run.any { (it is TextNode && !it.isBlank) || (it is Element && it.hasText()) }
+            if (hasText) {
+                val p = Element("p")
+                run.first().before(p)
+                run.forEach { p.appendChild(it) }
+            }
+            run.clear()
+        }
+        for (node in body.childNodes().toList()) {
+            when {
+                node is Element && node.isBlock -> flush()
+                node is TextNode && BLANK_LINE.containsMatchIn(node.wholeText) -> {
+                    val parts = node.wholeText.split(BLANK_LINE).map { TextNode(it) }
+                    parts.asReversed().forEach { node.after(it) }
+                    node.remove()
+                    parts.forEachIndexed { i, part ->
+                        if (i > 0) flush()
+                        run += part
+                    }
+                }
+                else -> run += node
+            }
+        }
+        flush()
     }
 
     /** The innermost block element containing [node] (null if only [root] does). */

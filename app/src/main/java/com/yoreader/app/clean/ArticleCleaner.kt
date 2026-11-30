@@ -158,10 +158,23 @@ class ArticleCleaner(private val client: OkHttpClient) {
             }
         }
 
+        /**
+         * Root elements of common cookie-consent managers. Their scripts add the dialog to
+         * the page, so it's in pages cleaned from the in-app browser; a full vendor list
+         * (Cookiebot on elperiodicodelaenergia.com: 1,000+ ad companies) can be longer
+         * than the article and win.
+         */
+        private const val CONSENT_DIALOGS =
+            "#CybotCookiebotDialog, #CookiebotWidget, " + // Cookiebot
+                "#onetrust-consent-sdk, #didomi-host, #usercentrics-root, " +
+                ".qc-cmp2-container, .fc-consent-root, #iubenda-cs-banner, " + // Quantcast, Google Funding Choices
+                "[id^=sp_message_container], #cmpbox, #cmpbox2" // Sourcepoint, consentmanager.net
+
         private inline fun extract(url: String, parse: () -> Document): CleanResult {
             return try {
                 val document = parse()
                 if (isBrowserCheck(document)) return CleanResult.Failure(BROWSERS_ONLY, blocked = true)
+                document.select(CONSENT_DIALOGS).remove()
                 keepLongShareElements(document)
                 unwrapPageForms(document)
                 val article = Readability4JExtended(url, document).parse()

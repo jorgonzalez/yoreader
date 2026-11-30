@@ -183,4 +183,23 @@ class ArticleCleanerTest {
             ),
         )
     }
+
+    @Test
+    fun dropsCookieConsentDialogs() {
+        // elperiodicodelaenergia.com in the in-app browser: Cookiebot adds its dialog with
+        // a list of 1,000+ ad vendors, much longer than the article.
+        val vendors = List(200) { i ->
+            "<div class=\"CookieCard\"><p>Proveedor $i, S.L. Propósito (Consentimiento): almacenar " +
+                "la información en un dispositivo y/o acceder a ella, crear perfiles para publicidad.</p></div>"
+        }.joinToString("\n")
+        val consented = page.replace(
+            "<footer>",
+            "<div id=\"CybotCookiebotDialog\"><h2>Esta web utiliza cookies</h2>$vendors</div><footer>",
+        )
+        val result = ArticleCleaner.extract(consented, "https://example.es/noticia")
+        assertTrue(result is CleanResult.Success)
+        result as CleanResult.Success
+        assertTrue(result.text.contains("Párrafo número 6"))
+        assertFalse(result.text.contains("Proveedor"))
+    }
 }

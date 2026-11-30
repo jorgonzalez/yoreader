@@ -4,6 +4,14 @@ Versions are `major.minor.patch`, set in `app/build.gradle.kts` (`appVersionName
 The build number (Android `versionCode`) is the number of git commits, and every
 build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- The first word of a paragraph is no longer cut off or half heard when reading
+  aloud: the app now plays the speech itself as one continuous stream, so the sound
+  never stops between paragraphs (same fix as yolibro).
+- Headset, earbud, car and watch play/pause buttons now pause and resume reading
+  aloud.
+
 ## 0.13.2 - 2026-11-30
 
 - Reading aloud no longer jumps up and down on pages where several paragraphs share

@@ -6,6 +6,9 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Each read-aloud language keeps its own speed: speeding up the Spanish voice doesn't
+  change the English one. Switching language switches to that language's speed (a
+  language never adjusted starts at the speed used so far).
 - Clean up no longer shows a site's cookie consent text instead of the article
   (sites using Cookiebot, OneTrust, Didomi and other common consent managers, such
   as elperiodicodelaenergia.com).

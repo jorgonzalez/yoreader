@@ -35,4 +35,10 @@ class SpeechRateTest {
         assertEquals("0.9×", SpeechRate.label(0.9f))
         assertEquals("2×", SpeechRate.label(2f))
     }
+
+    @Test
+    fun eachLanguageHasItsOwnKey() {
+        assertEquals("rate:es", SpeechRate.key("es"))
+        assertEquals("rate:pt-BR", SpeechRate.key("pt-BR"))
+    }
 }

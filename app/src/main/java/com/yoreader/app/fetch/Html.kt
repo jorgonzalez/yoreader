@@ -60,6 +60,13 @@ object Html {
     const val PARAGRAPH_ATTR = "data-yr"
 
     /**
+     * On an element holding several paragraphs (e.g. lines split by `<br>`), the length
+     * of each, in the order of [PARAGRAPH_ATTR]: following uses it to find where a
+     * paragraph starts inside the element.
+     */
+    const val PARAGRAPH_LENGTHS_ATTR = "data-yr-len"
+
+    /**
      * HTML ready for the reader together with the paragraphs read aloud from it.
      * [html] is the input with the scripts and event handlers it carried removed, and
      * with each paragraph's element marked `data-yr="<n>"` (several numbers, space
@@ -95,6 +102,8 @@ object Html {
                 holder?.let { h ->
                     val existing = h.attr(PARAGRAPH_ATTR)
                     h.attr(PARAGRAPH_ATTR, if (existing.isEmpty()) index else "$existing $index")
+                    val lengths = h.attr(PARAGRAPH_LENGTHS_ATTR)
+                    h.attr(PARAGRAPH_LENGTHS_ATTR, if (lengths.isEmpty()) "${text.length}" else "$lengths ${text.length}")
                 }
                 paragraphs += text
             }

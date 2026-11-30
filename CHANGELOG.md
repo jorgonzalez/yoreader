@@ -4,6 +4,12 @@ Versions are `major.minor.patch`, set in `app/build.gradle.kts` (`appVersionName
 The build number (Android `versionCode`) is the number of git commits, and every
 build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Each read-aloud language keeps its own speed: speeding up the Spanish voice doesn't
+  change the English one. Switching language switches to that language's speed (a
+  language never adjusted starts at the speed used so far).
+
 ## 0.13.0 - 2026-11-29
 
 - The first word after starting, resuming or jumping is no longer clipped: a quarter

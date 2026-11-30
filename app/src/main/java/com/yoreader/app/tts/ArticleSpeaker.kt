@@ -60,8 +60,16 @@ class ArticleSpeaker(
 
     private val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _rate = MutableStateFlow(prefs.getFloat(KEY_RATE, SpeechRate.NORMAL))
-    /** Speech speed, kept across articles and app restarts. */
+
+    /**
+     * Speech speed of the voice in use. Each language keeps its own (some voices need to
+     * go faster than others), across articles and app restarts.
+     */
     val rate: StateFlow<Float> = _rate
+
+    /** [lang]'s own speed; one never set starts at the speed shared before speeds were per language. */
+    private fun rateFor(lang: String): Float =
+        prefs.getFloat(SpeechRate.key(lang), prefs.getFloat(KEY_RATE, SpeechRate.NORMAL))
 
     private val _voices = MutableStateFlow<Set<String>?>(null)
 
@@ -141,6 +149,7 @@ class ArticleSpeaker(
             ?: choices.firstOrNull { it == "en" }
             ?: choices.first()
         locale = localeFor(lang)
+        _rate.value = rateFor(lang)
         _state.value = State(
             Status.PREPARING, articleId, title, 0, text.size, pageUrl = pageUrl, language = lang,
             contentKey = contentKey,
@@ -183,7 +192,7 @@ class ArticleSpeaker(
     private fun setRate(value: Float) {
         if (value == _rate.value) return
         _rate.value = value
-        prefs.edit().putFloat(KEY_RATE, value).apply()
+        prefs.edit().putFloat(SpeechRate.key(_state.value.language), value).apply()
         // Engines apply a new rate only to text queued after it, so re-queue from the
         // sentence being read (or the word, in a very long sentence) at the new speed.
         val s = _state.value
@@ -196,14 +205,15 @@ class ArticleSpeaker(
     }
 
     /**
-     * Reads on in language [lang] (a voice id), from the current sentence, and
-     * remembers the choice for this source (feed or website).
+     * Reads on in language [lang] (a voice id) at its own speed, from the current
+     * sentence, and remembers the choice for this source (feed or website).
      */
     fun setLanguage(lang: String) {
         val s = _state.value
         if (!s.isActive || lang == s.language || TtsLanguages.byId(lang) == null) return
         sourceKey?.let { prefs.edit().putString(KEY_LANG_PREFIX + it, lang).apply() }
         locale = localeFor(lang)
+        _rate.value = rateFor(lang)
         _state.update { it.copy(language = lang) }
         when (s.status) {
             Status.SPEAKING -> if (engineReady) {

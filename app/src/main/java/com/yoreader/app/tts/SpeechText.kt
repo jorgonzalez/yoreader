@@ -58,6 +58,27 @@ object SpeechText {
         return word
     }
 
+    /** Where each sentence of [text] starts, 0 first. */
+    fun sentenceStarts(text: String): List<Int> =
+        listOf(0) + SENTENCE_END.findAll(text).map { it.range.last + 1 }.filter { it < text.length }.toList()
+
+    /**
+     * Where to cut [text], from [from] on, into pieces made into audio one at a time:
+     * at sentence starts, each piece at least [size] characters long, except the first,
+     * which only needs [firstSize] (short, so listening starts soon). Starts of the
+     * pieces, [from] first.
+     */
+    fun pieceStarts(text: String, from: Int, firstSize: Int, size: Int): List<Int> {
+        val out = mutableListOf(from)
+        var want = firstSize
+        for (start in sentenceStarts(text)) {
+            if (start <= from || start - out.last() < want) continue
+            out += start
+            want = size
+        }
+        return out
+    }
+
     private fun hardSplit(s: String, max: Int): List<String> {
         if (s.length <= max) return listOf(s)
         val parts = mutableListOf<String>()

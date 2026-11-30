@@ -125,8 +125,13 @@ Everything below works and is in version 0.13.2 unless marked otherwise.
   remembered per language, as some voices need to go faster than others), pause/resume and stop on every screen. Speed changes and
   pause/resume continue from the start of the sentence being read (or the current
   word in a very long sentence), using the engine's word-position callbacks.
-  Each start, resume or jump begins with a quarter second of silence, so the audio
-  output (Bluetooth especially) is awake by the first word instead of clipping it.
+  **Playback** (`tts/SpeechAudio`): the engine writes the speech to files a couple of
+  pieces ahead (a few sentences each, the first one short so the voice starts soon),
+  and the app plays them itself as one continuous audio stream, with a quarter second
+  of silence before the first and a short one between pieces. The sound never stops
+  between paragraphs, so the output (Bluetooth especially) never has to wake up again
+  and first words aren't clipped. The word being heard comes from the engine's word
+  marks matched to the stream's play position (`tts/SpeechMarks`, `tts/Wav`).
   The speech engine is shut down a minute after reading stops or pauses (it runs
   at high priority and costs battery) and starts again in under a second.
   **Following the text**: in the reader (and in cleaned pages opened from links)
@@ -141,9 +146,9 @@ Everything below works and is in version 0.13.2 unless marked otherwise.
   panel and on the lock screen (title, Pause/Resume, Stop). Reading pauses for
   calls and other audio (continuing after short interruptions) and when headphones
   are unplugged; swiping yoreader away from recent apps stops it. Android 13+ asks
-  for notification permission the first time you listen. Not yet: headset/earbud
-  buttons (Android sends them to the app that plays the audio, which is the speech
-  engine).
+  for notification permission the first time you listen. Headset, earbud, car and
+  watch play/pause buttons control reading (Android sends them to the app that plays
+  the sound, which is now yoreader itself).
 - **Sources** (Manage sources): add by URL (optionally into groups); tap a source
   for its articles; its menu renames it (e.g. a Nostr npub to the person's name),
   changes groups, refreshes, or deletes. Each source

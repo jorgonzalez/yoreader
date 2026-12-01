@@ -170,11 +170,25 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 ".qc-cmp2-container, .fc-consent-root, #iubenda-cs-banner, " + // Quantcast, Google Funding Choices
                 "[id^=sp_message_container], #cmpbox, #cmpbox2" // Sourcepoint, consentmanager.net
 
+        /**
+         * Sites' own consent walls ("pay or accept cookies", e.g. adslzone.net's
+         * #gaz-gdpr-modal): any element whose id or class mentions gdpr or consent.
+         * One holding an <article> is kept, so a page never loses its article this way.
+         */
+        private const val CONSENT_NAMED = "[id*=gdpr], [class*=gdpr], [id*=consent], [class*=consent]"
+
+        private fun removeConsentDialogs(document: Document) {
+            document.select(CONSENT_DIALOGS).remove()
+            for (e in document.select(CONSENT_NAMED)) {
+                if (e.parent() != null && e.selectFirst("article") == null) e.remove()
+            }
+        }
+
         private inline fun extract(url: String, parse: () -> Document): CleanResult {
             return try {
                 val document = parse()
                 if (isBrowserCheck(document)) return CleanResult.Failure(BROWSERS_ONLY, blocked = true)
-                document.select(CONSENT_DIALOGS).remove()
+                removeConsentDialogs(document)
                 keepLongShareElements(document)
                 unwrapPageForms(document)
                 val article = Readability4JExtended(url, document).parse()

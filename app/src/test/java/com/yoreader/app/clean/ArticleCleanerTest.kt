@@ -202,4 +202,28 @@ class ArticleCleanerTest {
         assertTrue(result.text.contains("Párrafo número 6"))
         assertFalse(result.text.contains("Proveedor"))
     }
+
+    @Test
+    fun dropsASitesOwnConsentWall() {
+        // adslzone.net: its own "pay or accept cookies" wall, #gaz-gdpr-modal, was picked
+        // as the article.
+        val wall = List(8) { i ->
+            "<p>Lamentablemente, no podemos ofrecer nuestro servicio financiado por publicidad $i, " +
+                "sin su consentimiento para anuncios personalizados, o suscríbase desde 1,67 euros al mes.</p>"
+        }.joinToString("\n")
+        val walled = page.replace("<main>", "<div id=\"gaz-gdpr-modal\" class=\"gaz-gdpr-modal\">$wall</div><main>")
+        val result = ArticleCleaner.extract(walled, "https://example.es/noticia")
+        assertTrue(result is CleanResult.Success)
+        result as CleanResult.Success
+        assertTrue(result.text.contains("Párrafo número 6"))
+        assertFalse(result.text.contains("Lamentablemente"))
+    }
+
+    @Test
+    fun keepsAnArticleInsideAnElementNamedConsent() {
+        val named = page.replace("<main>", "<main class=\"consent-given\">")
+        val result = ArticleCleaner.extract(named, "https://example.es/noticia")
+        assertTrue(result is CleanResult.Success)
+        assertTrue((result as CleanResult.Success).text.contains("Párrafo número 6"))
+    }
 }

@@ -73,7 +73,7 @@ Everything below works and is in version 0.14.0.
   invisible browser view instead.
 - **Read aloud:** 15 languages (those with a voice on the phone, chosen in Options),
   detected per article, with a language switch and a speed per language. The
-  paragraph being read is highlighted and followed. Keeps reading with the screen
+  paragraph being read is highlighted and followed, and the minutes left are shown. Keeps reading with the screen
   off, with controls on the lock screen and headset, car and watch buttons. The app
   plays the speech itself as one continuous stream, so first words aren't cut.
 - **Sharing:** Share sends the title and link to any app (WhatsApp, Signal, email…).
@@ -89,7 +89,7 @@ Everything below works and is in version 0.14.0.
   key and relays, and About.
 - **Laptop page:** read and save on a computer, synced through a file in Google
   Drive, with no server: see [Laptop page](#laptop-page).
-- **Tests:** 122 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
+- **Tests:** 129 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
   laptop page (`node --test web/test/`).
 
 ## Laptop page

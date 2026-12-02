@@ -6,6 +6,11 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud shows about how many minutes are left, next to the part being read
+  ("12/48 · 6 min left") and under the title in the notification and lock screen.
+  The time comes from each voice's measured speed and follows speed changes. The
+  bar no longer says "Reading" or "Paused": the play/pause button shows that.
+
 - Clean up no longer shows a site's own "pay or accept cookies" wall instead of
   the article (e.g. adslzone.net): elements named for GDPR or consent are dropped
   first, unless they hold the article.

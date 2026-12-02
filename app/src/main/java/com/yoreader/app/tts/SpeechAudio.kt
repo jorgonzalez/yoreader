@@ -40,6 +40,9 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         fun ended(run: Int)
 
         fun failed(run: Int, message: String)
+
+        /** A piece of run [run], [chars] characters long, came out as [millis] ms of speech. */
+        fun measured(run: Int, chars: Int, millis: Long)
     }
 
     /** A piece of chunk [index] starting at character [from] of it; [text] is what the engine reads. */
@@ -159,6 +162,7 @@ internal class SpeechAudio(context: Context, private val events: Events) {
                 a.words = words
                 a.pcm = pcm
                 a.frames = pcm.size / 2L
+                if (rate > 0) events.measured(run, length, a.frames * 1000 / rate - a.silenceMs)
                 feed()
             }
         }

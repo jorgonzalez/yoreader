@@ -50,6 +50,8 @@ class ArticleSpeaker(
         val paragraphProgress: Float = 0f,
         /** Which version of the text is being read (e.g. "cleaned" or "feed"), as given to [play]. */
         val contentKey: String? = null,
+        /** About how many minutes of reading are left, rounded up ([TimeLeft]); 0 when unknown. */
+        val minutesLeft: Int = 0,
     ) {
         val isActive get() = articleId != null && status != Status.IDLE
     }
@@ -100,7 +102,16 @@ class ArticleSpeaker(
         override fun failed(run: Int, message: String) {
             if (run == session) fail(message)
         }
+
+        override fun measured(run: Int, chars: Int, millis: Long) {
+            if (run != session) return
+            timeLeft.measured(_state.value.language, chars, millis, _rate.value)
+            retime()
+        }
     })
+
+    /** Measures each voice's speed, for the time left. */
+    private val timeLeft = TimeLeft()
 
     /** Stops the engine and the playback (callers bump [session] first). */
     private fun halt() {
@@ -126,6 +137,8 @@ class ArticleSpeaker(
     private var chunkParagraph = IntArray(0)
     private var chunkStart = IntArray(0)
     private var paragraphLength = IntArray(0)
+    /** For each chunk: how many characters the chunks after it hold. */
+    private var charsAfter = IntArray(0)
     /**
      * Character offset, within the chunk being read, of the word being spoken (from
      * onRangeStart). Lets a speed change or pause continue near where the listener is,
@@ -172,6 +185,9 @@ class ArticleSpeaker(
         chunkParagraph = pieces.map { it.first }.toIntArray()
         chunkStart = pieces.map { it.second }.toIntArray()
         paragraphLength = all.map { it.length.coerceAtLeast(1) }.toIntArray()
+        charsAfter = IntArray(text.size).also { after ->
+            for (i in text.size - 2 downTo 0) after[i] = after[i + 1] + text[i + 1].length
+        }
         this.sourceKey = sourceKey
         // A language the user picked for this source wins over detection; then the
         // detected one, the phone's own language, and else the first one turned on.
@@ -184,9 +200,12 @@ class ArticleSpeaker(
             ?: choices.first()
         locale = localeFor(lang)
         _rate.value = rateFor(lang)
-        _state.value = State(
-            Status.PREPARING, articleId, title, 0, text.size, pageUrl = pageUrl, language = lang,
-            contentKey = contentKey,
+        _state.value = at(
+            State(
+                Status.PREPARING, articleId, title, 0, text.size, pageUrl = pageUrl, language = lang,
+                contentKey = contentKey,
+            ),
+            0, 0,
         )
         withEngine { speakFrom(0) }
     }
@@ -227,6 +246,7 @@ class ArticleSpeaker(
         if (value == _rate.value) return
         _rate.value = value
         prefs.edit().putFloat(SpeechRate.key(_state.value.language), value).apply()
+        retime()
         // Engines apply a new rate only to text queued after it, so re-queue from the
         // sentence being read (or the word, in a very long sentence) at the new speed.
         val s = _state.value
@@ -249,6 +269,7 @@ class ArticleSpeaker(
         locale = localeFor(lang)
         _rate.value = rateFor(lang)
         _state.update { it.copy(language = lang) }
+        retime()
         when (s.status) {
             Status.SPEAKING -> if (engineReady) {
                 val offset = currentResumePoint(s.position)
@@ -413,7 +434,25 @@ class ArticleSpeaker(
         val paragraph = chunkParagraph.getOrElse(index) { 0 }
         val inParagraph = chunkStart.getOrElse(index) { 0 } + offset
         val progress = (inParagraph.toFloat() / paragraphLength.getOrElse(paragraph) { 1 }).coerceIn(0f, 1f)
-        return s.copy(position = index, paragraph = paragraph, paragraphProgress = progress)
+        return s.copy(
+            position = index, paragraph = paragraph, paragraphProgress = progress,
+            minutesLeft = minutesLeft(s.language, index, offset),
+        )
+    }
+
+    /** Works out the time left again, after the speed, voice or measured pace changed. */
+    private fun retime() {
+        _state.update { s ->
+            if (!s.isActive) return@update s
+            val offset = if (s.status == Status.PAUSED) resumeOffset else spokenOffset
+            s.copy(minutesLeft = minutesLeft(s.language, s.position, offset))
+        }
+    }
+
+    /** Minutes to read on from character [offset] of chunk [index] to the end. */
+    private fun minutesLeft(lang: String, index: Int, offset: Int): Int {
+        val left = (chunks.getOrNull(index)?.length ?: 0) - offset + charsAfter.getOrElse(index) { 0 }
+        return timeLeft.minutes(lang, left, _rate.value)
     }
 
     private fun fail(message: String) {

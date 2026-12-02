@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yoreader.app.tts.ArticleSpeaker
 import com.yoreader.app.tts.SpeechRate
+import com.yoreader.app.tts.TimeLeft
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
@@ -84,14 +85,18 @@ fun NowPlayingBar(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        when (state.status) {
-                            ArticleSpeaker.Status.PREPARING -> "Starting…"
-                            ArticleSpeaker.Status.PAUSED -> "Paused · ${state.position + 1}/${state.total}"
-                            else -> "Reading · ${state.position + 1}/${state.total}"
+                        // Reading or paused shows in the play/pause button; the line has
+                        // room for the part and the time left, not for that word too.
+                        if (state.status == ArticleSpeaker.Status.PREPARING) {
+                            "Starting…"
+                        } else {
+                            "${state.position + 1}/${state.total}" +
+                                if (state.minutesLeft > 0) " · ${TimeLeft.label(state.minutesLeft)}" else ""
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 LanguageButton(state.language, languages, onSetLanguage)

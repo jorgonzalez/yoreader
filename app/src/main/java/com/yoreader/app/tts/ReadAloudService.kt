@@ -133,7 +133,12 @@ class ReadAloudService : Service() {
         session.setMetadata(
             MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, s.title)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getString(R.string.app_name))
+                // The line under the title in the media controls (panel and lock screen).
+                .putString(
+                    MediaMetadataCompat.METADATA_KEY_ARTIST,
+                    getString(R.string.app_name) +
+                        if (s.minutesLeft > 0) " · ${TimeLeft.label(s.minutesLeft)}" else "",
+                )
                 .build()
         )
         session.setPlaybackState(
@@ -156,7 +161,9 @@ class ReadAloudService : Service() {
             .setContentTitle(s.title)
             .setContentText(
                 (if (speaking) "Reading" else "Paused") +
-                    " · part ${s.position + 1} of ${s.total} · ${SpeechRate.label(rate)}"
+                    " · part ${s.position + 1} of ${s.total}" +
+                    (if (s.minutesLeft > 0) " · ${TimeLeft.label(s.minutesLeft)}" else "") +
+                    " · ${SpeechRate.label(rate)}"
             )
             .setContentIntent(openAppIntent())
             .setDeleteIntent(serviceIntent(ACTION_STOP))

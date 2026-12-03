@@ -39,6 +39,7 @@ class BrowserCleaner(private val context: Context) {
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun clean(url: String): CleanResult.Success? = withContext(Dispatchers.Main) {
         val view = WebView(context)
+        view.resumeTimers() // in case they were left paused when the app was last in the background
         try {
             view.settings.javaScriptEnabled = true // checks like Cloudflare's need it
             view.settings.domStorageEnabled = true

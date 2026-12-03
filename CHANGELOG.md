@@ -6,6 +6,10 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Less battery use in the background: a web page or article left open in the app
+  no longer keeps running its scripts (ads, trackers, timers) after you leave the
+  app, which could go on all night. It's paused and continues when you come back.
+
 - Read aloud shows about how many minutes are left, next to the part being read
   ("12/48 · 6 min left") and under the title in the notification and lock screen.
   The time comes from each voice's measured speed and follows speed changes. The

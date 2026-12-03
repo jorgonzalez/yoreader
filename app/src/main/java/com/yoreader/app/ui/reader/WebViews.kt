@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yoreader.app.YoReaderApp
 import com.yoreader.app.clean.LoadedPage
@@ -74,9 +78,13 @@ internal fun ArticleWebView(
     val context = LocalContext.current
     val appSettings = remember(context) { (context.applicationContext as YoReaderApp).settings }
     val textZoom by appSettings.textZoom.collectAsStateWithLifecycle()
+    var webView by remember { mutableStateOf<WebView?>(null) }
+    PauseInBackground { webView }
     AndroidView(
         factory = { ctx ->
             WebView(ctx).apply {
+                webView = this
+                resumeTimers() // paused for all WebViews when the app was last left
                 setBackgroundColor(Background.toArgb())
                 settings.javaScriptEnabled = true
                 settings.allowFileAccess = false
@@ -154,9 +162,41 @@ internal fun ArticleWebView(
             } ?: "${ArticleHtml.READ_FUNCTION}(-1, 0, false)"
             js.apply(view)
         },
-        onRelease = { it.destroy() },
+        onRelease = {
+            webView = null
+            it.destroy()
+        },
         modifier = Modifier.fillMaxSize(),
     )
+}
+
+/**
+ * Pauses the page while the app is in the background, and resumes it on return. A web
+ * page left open otherwise keeps running its scripts (ads, trackers, timers) for as
+ * long as Android keeps the app in memory, which can be all night. Timers are paused
+ * for every WebView in the app at once, so each new WebView resumes them.
+ */
+@Composable
+private fun PauseInBackground(view: () -> WebView?) {
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event ->
+            val v = view() ?: return@LifecycleEventObserver
+            when (event) {
+                Lifecycle.Event.ON_STOP -> {
+                    v.onPause()
+                    v.pauseTimers()
+                }
+                Lifecycle.Event.ON_START -> {
+                    v.resumeTimers()
+                    v.onResume()
+                }
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
 }
 
 /** Link clicks this soon after a double tap belong to it, not to the link. */
@@ -211,6 +251,7 @@ internal fun LiveWebView(
     var progress by remember { mutableIntStateOf(0) }
 
     BackHandler(enabled = canGoBack) { webView?.goBack() }
+    PauseInBackground { webView }
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(
@@ -258,6 +299,7 @@ internal fun LiveWebView(
                         gestures.onTouchEvent(e)
                         false // the WebView still handles the touch
                     }
+                    resumeTimers() // paused for all WebViews when the app was last left
                     loadUrl(url)
                     webView = this
                     livePage?.view = this

@@ -1,5 +1,5 @@
 /*
- * yoreader laptop page. Reads the sync file the phone keeps (chosen through the
+ * yoreader desktop page. Reads the sync file the phone keeps (chosen through the
  * browser's file picker, e.g. in the Google Drive for desktop folder), shows the
  * articles, and writes read/saved changes back to it. Nothing leaves this computer:
  * the page has no server, and the file stays where it is.
@@ -108,7 +108,7 @@
     showSetup(
       (message ? '<p class="error">' + escapeHtml(message) + '</p>' : '') +
         '<p>Read your yoreader articles here and on the phone, with the same ones read and saved on both.</p>' +
-        '<ol><li>On the phone: Options → Laptop → <b>Create sync file</b>, and save it in Google Drive.</li>' +
+        '<ol><li>On the phone: Options → Desktop → <b>Create sync file</b>, and save it in Google Drive.</li>' +
         '<li>On this computer, with Google Drive for desktop: choose that file below.</li></ol>' +
         '<p><button class="primary" id="choose">Choose sync file</button></p>' +
         '<p>The file stays where it is; nothing is uploaded anywhere.</p>'

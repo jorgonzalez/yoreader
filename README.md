@@ -43,9 +43,9 @@ To check a download, compare it with the output of `shasum -a 256 yoreader-0.14.
   spirit of trafilatura, using Readability4J.
 - **Sharing.** Share a link to any app, or over Nostr with a comment, and follow
   what other people share.
-- **Laptop page.** Read the same articles in a browser on your computer
+- **Desktop page.** Read the same articles in a browser on your computer
   (Chrome, Edge or Brave), with read and saved kept the same on both, through a
-  sync file in Google Drive. No server and no account: see [Laptop page](#laptop-page).
+  sync file in Google Drive. No server and no account: see [Desktop page](#desktop-page).
 
 ## Stack
 
@@ -84,21 +84,21 @@ Everything below works and is in version 0.14.0.
   automatically), rename, regroup, delete; a source can be in many groups. OPML
   import and export. RSS 2.0, RSS 1.0 and Atom, refreshed about hourly in the
   background.
-- **Options:** text size, read-aloud languages, the laptop sync file, when read
+- **Options:** text size, read-aloud languages, the desktop sync file, when read
   articles are removed (90 days by default; saved and unread ones are kept), Nostr
   key and relays, and About.
-- **Laptop page:** read and save on a computer, synced through a file in Google
-  Drive, with no server: see [Laptop page](#laptop-page).
+- **Desktop page:** read and save on a computer, synced through a file in Google
+  Drive, with no server: see [Desktop page](#desktop-page).
 - **Tests:** 129 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
-  laptop page (`node --test web/test/`).
+  desktop page (`node --test web/test/`).
 
-## Laptop page
+## Desktop page
 
 Read on a computer what the phone downloads, with the same articles read and saved
 on both. The phone does the downloading (as always); the computer reads a file the
 phone keeps up to date, so there's no server and nothing to sign in to.
 
-1. **Phone:** Options → Laptop → **Create sync file**, and save it in Google Drive
+1. **Phone:** Options → Desktop → **Create sync file**, and save it in Google Drive
    (any storage app in the file picker works, e.g. Dropbox).
 2. **Computer:** install Google Drive for desktop, so the file is also in a folder on
    the computer.
@@ -107,7 +107,7 @@ phone keeps up to date, so there's no server and nothing to sign in to.
    reads and writes the file on your computer, and your articles never go to GitHub.
    It can also be opened from a copy of `web/` served locally.
 
-![The laptop page: groups and sources, the article list and the article](docs/screenshots/laptop-page.png)
+![The desktop page: groups and sources, the article list and the article](docs/screenshots/laptop-page.png)
 
 **Brave** turns off the feature the page needs (the File System Access API) by
 default: open `brave://flags/#file-system-access-api`, set it to Enabled, and restart.
@@ -171,10 +171,10 @@ update an installed yoreader. To publish:
 5. **Read aloud** - done, including headset buttons. Possible later: speed changes
    without repeating the sentence, and following by sentence or word instead of by
    paragraph.
-6. **Laptop page** - done.
+6. **Desktop page** - done.
 7. **Polish** - OPML, search and Options done; offline reading to do.
 8. **Sharing** - done: to any app, and over Nostr (share with a comment, follow
-   people's shares). Possible later: private shares, sharing from the laptop page.
+   people's shares). Possible later: private shares, sharing from the desktop page.
 
 ## Layout
 
@@ -186,7 +186,7 @@ app/src/main/java/com/yoreader/app/
   fetch/                Feed download, parsing, background refresh
   ui/                   Compose screens
   clean/                Clean up (main-content extraction)
-  sync/                 Laptop sync file (read/write, merge, background work)
+  sync/                 Desktop sync file (read/write, merge, background work)
   settings/             Options stored on the phone (SharedPreferences)
   tts/                  Read aloud
   ui/shell/             Bottom bar, side drawer, now-playing bar
@@ -196,5 +196,5 @@ app/src/main/java/com/yoreader/app/
   ui/options/           Options screen
   ui/theme/             Dark color scheme
 sync/                   Sync file format (README) and the sample both test suites read
-web/                    Laptop page (index.html, app.js, sync.js, style.css; tests in web/test)
+web/                    Desktop page (index.html, app.js, sync.js, style.css; tests in web/test)
 ```

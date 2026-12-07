@@ -9,7 +9,7 @@ import android.net.Uri
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.filled.Laptop
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.OutlinedButton
 import com.yoreader.app.nostr.NostrKey
@@ -75,7 +75,7 @@ import kotlin.math.roundToInt
 
 const val REPO_URL = "https://github.com/jorgonzalez/yoreader"
 
-/** The laptop page (web/ in the repo, published with GitHub Pages). */
+/** The desktop page (web/ in the repo, published with GitHub Pages). */
 const val WEB_URL = "https://jorgonzalez.github.io/yoreader/"
 
 /**
@@ -186,7 +186,7 @@ fun OptionsScreen(
             ReadAloudLanguages(voices, enabledLanguages, onSetLanguage)
 
             HorizontalDivider(Modifier.padding(top = 8.dp))
-            SectionTitle("Laptop")
+            SectionTitle("Desktop")
             LaptopSyncSection(sync, onUseSyncFile, onSyncNow, onStopSync)
 
             HorizontalDivider(Modifier.padding(top = 8.dp))
@@ -310,8 +310,8 @@ private fun ReadAloudLanguages(
 }
 
 /**
- * Sync with the laptop page through a file in Google Drive (or any storage app in the
- * file picker): create or choose it here, then choose the same file on the laptop.
+ * Sync with the desktop page through a file in Google Drive (or any storage app in the
+ * file picker): create or choose it here, then choose the same file on the computer.
  */
 @Composable
 private fun LaptopSyncSection(
@@ -329,8 +329,8 @@ private fun LaptopSyncSection(
     }
     if (sync.fileUri == null) {
         Text(
-            "Read on your laptop too: keep a sync file in Google Drive, then open the " +
-                "yoreader page on the laptop and choose the same file there. Read and " +
+            "Read on your computer too: keep a sync file in Google Drive, then open the " +
+                "yoreader page on the computer and choose the same file there. Read and " +
                 "saved articles stay the same on both.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -366,8 +366,8 @@ private fun LaptopSyncSection(
         }
     }
     OptionRow(
-        icon = { Icon(Icons.Default.Laptop, contentDescription = null) },
-        title = "Laptop page",
+        icon = { Icon(Icons.Default.Computer, contentDescription = null) },
+        title = "Desktop page",
         detail = WEB_URL.removePrefix("https://").removeSuffix("/") + " · Chrome, Edge or Brave",
         trailing = {
             Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, Modifier.size(20.dp))

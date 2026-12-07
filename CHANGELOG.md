@@ -6,6 +6,9 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- The laptop page is now called the desktop page (Options → Desktop), since it
+  works on any computer.
+
 - Less battery use in the background: a web page or article left open in the app
   no longer keeps running its scripts (ads, trackers, timers) after you leave the
   app, which could go on all night. It's paused and continues when you come back.

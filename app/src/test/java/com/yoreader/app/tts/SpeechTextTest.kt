@@ -116,4 +116,25 @@ class SpeechTextTest {
         assertEquals(listOf(20, 43), SpeechText.pieceStarts(text, 20, 1, 100).take(2))
         assertEquals(listOf(0), SpeechText.pieceStarts("No breaks at all", 0, 1, 10))
     }
+
+    @Test
+    fun sayableCapitalWordsAreNotSpelled() {
+        assertEquals(
+            "Yaml, the Nato summit, Unesco, Covid-19, the Erte, Nasa.",
+            SpeechText.forVoice("YAML, the NATO summit, UNESCO, COVID-19, the ERTE, NASA."),
+        )
+    }
+
+    @Test
+    fun unsayableOrShortCapitalWordsStay() {
+        val text = "HTML, HTTPS, PSOE, ASML, RTVE, IEEE, XVIII, USA, FBI and BBVA."
+        assertEquals(text, SpeechText.forVoice(text))
+        assertEquals("NATOs", SpeechText.forVoice("NATOs"))
+    }
+
+    @Test
+    fun forVoiceKeepsTheLength() {
+        val text = "Los ministros de la OTAN y la UNESCO, según AEMET."
+        assertEquals(text.length, SpeechText.forVoice(text).length)
+    }
 }

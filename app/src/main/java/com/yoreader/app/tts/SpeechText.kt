@@ -11,7 +11,14 @@ object SpeechText {
      */
     fun guessLanguage(text: String): String? = LanguageGuess.guess(text, setOf("es", "en"))
 
-    private val SENTENCE_END = Regex("(?<=[.!?…»”\"])\\s+")
+    /** Where a sentence ends: after . ! ? … or a closing quote, but not after an initial. */
+    private val SENTENCE_END = Regex("(?<=[.!?…»”\"])(?<!(?:^|[^\\p{L}\\p{N}])\\p{Lu}\\.)\\s+")
+
+    /**
+     * The dot of an initial in a name: the "W." of "George W. Bush", each of
+     * "J. R. R. Tolkien" (a single capital letter, a dot, then a capital).
+     */
+    private val INITIAL_DOT = Regex("(?<=(?:^|[^\\p{L}\\p{N}])\\p{Lu})\\.(?=\\s+\\p{Lu})")
 
     /**
      * Splits paragraphs into speakable chunks of at most [maxChars] (TTS engines cap
@@ -85,12 +92,13 @@ object SpeechText {
      * words of 4+ letters that can be said as a word ("YAML", "NATO", "UNESCO") become
      * "Yaml", "Nato", "Unesco", which voices say as a word instead of spelling them;
      * ones that can't ("HTML", "PSOE", "ASML") stay as they are and are spelled.
+     * The dot after an initial ("George W. Bush") is dropped, so there's no pause there.
      */
     fun forVoice(text: String): String =
         CAPS_WORD.replace(text) { m ->
             val w = m.value
             if (sayable(w)) w[0] + w.substring(1).lowercase() else w
-        }
+        }.replace(INITIAL_DOT, " ")
 
     private val CAPS_WORD = Regex("(?<![\\p{L}\\p{N}])\\p{Lu}{4,}(?![\\p{L}\\p{N}])")
     private const val VOWELS = "AEIOUÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛÄËÏÖÜY"

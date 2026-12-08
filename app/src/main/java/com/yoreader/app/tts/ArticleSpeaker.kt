@@ -424,7 +424,7 @@ class ArticleSpeaker(
         }
         engine.stop() // drops anything an earlier run still had queued
         audio.start(run, parts) { part, file ->
-            engine.synthesizeToFile(part.text, null, file, part.id(run)) == TextToSpeech.SUCCESS
+            engine.synthesizeToFile(SpeechText.forVoice(part.text), null, file, part.id(run)) == TextToSpeech.SUCCESS
         }
         _state.update { at(it.copy(status = Status.SPEAKING), first, start) }
     }

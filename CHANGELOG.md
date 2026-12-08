@@ -6,6 +6,9 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- People followed over Nostr have the Nostr icon in the side menu and in search,
+  instead of the RSS sign.
+
 - The laptop page is now called the desktop page (Options → Desktop), since it
   works on any computer.
 

@@ -13,20 +13,20 @@ turns a cluttered web page into readable article text.
 
 ## Download
 
-**[yoreader-0.14.0.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.14.0.apk)**
+**[yoreader-0.15.0.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.15.0.apk)**
 (Android 8.0 or newer). Open it on the phone and allow installing from that source
 when asked. What's in each version: [CHANGELOG.md](CHANGELOG.md). All versions are
 in [releases/](releases/).
 
-SHA-256 of `yoreader-0.14.0.apk`:
+SHA-256 of `yoreader-0.15.0.apk`:
 
 ```
-261bc8762f74e1bd977f981fe30f4fc2ca1ee01c58d736db34a510db195eb4d2
+a33e96a2681c3ba60439451654ade8cc494f2fb30cfd9e0939c8d53c7fbb95a1
 ```
 
-To check a download, compare it with the output of `shasum -a 256 yoreader-0.14.0.apk`
-(macOS), `sha256sum yoreader-0.14.0.apk` (Linux) or
-`Get-FileHash yoreader-0.14.0.apk` (Windows PowerShell).
+To check a download, compare it with the output of `shasum -a 256 yoreader-0.15.0.apk`
+(macOS), `sha256sum yoreader-0.15.0.apk` (Linux) or
+`Get-FileHash yoreader-0.15.0.apk` (Windows PowerShell).
 
 ## Features
 

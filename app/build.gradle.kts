@@ -8,10 +8,13 @@ plugins {
 }
 
 // --- Versioning -------------------------------------------------------------------
-// versionName is set by hand (see CHANGELOG.md). versionCode and the commit id come
-// from git, so every commit builds a higher number and each build says what code it
-// is. Without git (e.g. a source zip) they fall back to 1 / "unknown".
-val appVersionName = "0.14.0"
+// versionName and versionCode are set by hand at each release (see CHANGELOG.md), so
+// F-Droid can read them from the source at each tag. versionCode is
+// major * 10000 + minor * 100 + patch (0.15.0 -> 1500); the changelog for each is in
+// fastlane/metadata/android/en-US/changelogs/<versionCode>.txt. The commit id comes
+// from git, so each build says what code it is ("unknown" without git).
+val appVersionName = "0.15.0"
+val appVersionCode = 1500
 
 fun git(vararg args: String): String? = try {
     providers.exec {
@@ -22,7 +25,6 @@ fun git(vararg args: String): String? = try {
     null
 }
 
-val gitCommitCount = git("rev-list", "--count", "HEAD")?.toIntOrNull() ?: 1
 val gitCommit = (git("rev-parse", "--short", "HEAD") ?: "unknown") +
     if (git("status", "--porcelain") != null) "-dirty" else ""
 
@@ -47,7 +49,7 @@ android {
         applicationId = "com.yoreader.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = gitCommitCount
+        versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
     }

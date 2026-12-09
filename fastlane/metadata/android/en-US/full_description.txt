@@ -1,0 +1,16 @@
+An RSS reader with a dark interface, your own groups of sources, reading aloud and a one-tap clean up that turns a cluttered web page into readable article text.
+
+<b>Features</b>
+<ul>
+<li><b>Groups:</b> a source can be in any number of groups; create, rename and delete them.</li>
+<li><b>Lists:</b> Latest (the newest unread articles), Saved for later, All articles, each group and each source. Swipe to mark read or save, with Undo.</li>
+<li><b>Read aloud:</b> Czech, Dutch, English, Finnish, French, German, Italian, Polish, Portuguese, Romanian, Slovak, Spanish, Swedish and Turkish, as the phone's voices allow. The language is detected per article, the paragraph being read is highlighted and followed, and the minutes left are shown. Keeps reading with the screen off, with controls on the lock screen and headset, car and watch buttons.</li>
+<li><b>Clean up:</b> keeps just the article, dropping menus, cookie notices and consent dialogs. Double tap an article to clean it up.</li>
+<li><b>In-app pages:</b> links open inside the app, with Read aloud and Clean up. Share a page from any browser to yoreader to clean it up or hear it.</li>
+<li><b>Search:</b> sources and articles, ignoring case and accents.</li>
+<li><b>Sharing:</b> share links to any app, or over Nostr with a comment, and follow what other people share on Nostr.</li>
+<li><b>Desktop page:</b> read the same articles in a browser on your computer, with read and saved kept the same on both, through a sync file in Google Drive. No server and no account.</li>
+<li><b>Sources:</b> add by site or feed address (the feed is found automatically); RSS 2.0, RSS 1.0 and Atom; OPML import and export; refreshed about hourly in the background.</li>
+</ul>
+
+No ads, no trackers, no account. Free software under the GPL-3.0 license.

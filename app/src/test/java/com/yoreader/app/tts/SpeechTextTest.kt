@@ -151,4 +151,13 @@ class SpeechTextTest {
         assertEquals(listOf(0, text.indexOf("Then")), SpeechText.sentenceStarts(text))
         assertEquals("It joined the USA. Then Nato.", SpeechText.forVoice(text))
     }
+
+    @Test
+    fun cutMarksAreNotRead() {
+        assertEquals(
+            "The plan was approved       and then       \"we go on\"       ",
+            SpeechText.forVoice("The plan was approved [...] and then [ … ] \"we go on\" (...) "),
+        )
+        assertEquals("Wait... and see", SpeechText.forVoice("Wait... and see"))
+    }
 }

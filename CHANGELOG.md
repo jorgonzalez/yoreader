@@ -5,6 +5,12 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Sharing pages to yoreader (Clean up / Read aloud) no longer starts another copy
+  of the app each time: the page opens in the yoreader that is already open, so
+  several shares no longer stack up copies that each use memory.
+
 ## 0.15.0 - 2026-12-09
 
 - People followed over Nostr have the Nostr icon in the side menu and in search,

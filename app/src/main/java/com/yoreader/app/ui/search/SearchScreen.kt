@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,6 +33,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.yoreader.app.ui.components.FeedIcon
 import com.yoreader.app.ui.articles.ArticleListItem
 import com.yoreader.app.ui.articles.ArticleRow
 import com.yoreader.app.ui.components.EmptyState
@@ -91,7 +91,7 @@ fun SearchScreen(
                                 supportingContent = {
                                     Text(feed.url, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 },
-                                leadingContent = { Icon(Icons.Default.RssFeed, contentDescription = null) },
+                                leadingContent = { FeedIcon(feed.url) },
                                 modifier = Modifier.clickable { onOpenFeed(feed.id) },
                             )
                             HorizontalDivider()

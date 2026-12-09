@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.yoreader.app.ui.components.FeedIcon
 import com.yoreader.app.BuildConfig
 import com.yoreader.app.data.GroupWithFeeds
 
@@ -167,7 +168,7 @@ fun AppDrawer(
                                 NavigationDrawerItem(
                                     label = { Text(feed.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                     icon = {
-                                        Icon(Icons.Default.RssFeed, contentDescription = null, Modifier.size(20.dp))
+                                        FeedIcon(feed.url, Modifier.size(20.dp))
                                     },
                                     badge = { UnreadBadge(feedUnread[feed.id] ?: 0) },
                                     selected = selectedFeedId == feed.id,

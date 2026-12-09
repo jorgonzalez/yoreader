@@ -11,7 +11,14 @@ object SpeechText {
      */
     fun guessLanguage(text: String): String? = LanguageGuess.guess(text, setOf("es", "en"))
 
-    private val SENTENCE_END = Regex("(?<=[.!?…»”\"])\\s+")
+    /** Where a sentence ends: after . ! ? … or a closing quote, but not after an initial. */
+    private val SENTENCE_END = Regex("(?<=[.!?…»”\"])(?<!(?:^|[^\\p{L}\\p{N}])\\p{Lu}\\.)\\s+")
+
+    /**
+     * The dot of an initial in a name: the "W." of "George W. Bush", each of
+     * "J. R. R. Tolkien" (a single capital letter, a dot, then a capital).
+     */
+    private val INITIAL_DOT = Regex("(?<=(?:^|[^\\p{L}\\p{N}])\\p{Lu})\\.(?=\\s+\\p{Lu})")
 
     /**
      * Splits paragraphs into speakable chunks of at most [maxChars] (TTS engines cap
@@ -77,6 +84,46 @@ object SpeechText {
             want = size
         }
         return out
+    }
+
+    /**
+     * [text] as handed to the voice: the same length (word marks and the highlight
+     * use offsets into the original), with small changes so it sounds right. Capital
+     * words of 4+ letters that can be said as a word ("YAML", "NATO", "UNESCO") become
+     * "Yaml", "Nato", "Unesco", which voices say as a word instead of spelling them;
+     * ones that can't ("HTML", "PSOE", "ASML") stay as they are and are spelled.
+     * The dot after an initial ("George W. Bush") is dropped, so there's no pause there,
+     * and "[...]" / "(…)" marks of cut text are left out.
+     */
+    fun forVoice(text: String): String =
+        CAPS_WORD.replace(text) { m ->
+            val w = m.value
+            if (sayable(w)) w[0] + w.substring(1).lowercase() else w
+        }.replace(INITIAL_DOT, " ").replace(CUT_MARK) { " ".repeat(it.value.length) }
+
+    /** "[...]", "[…]", "(...)": text left out of an excerpt or a quote. */
+    private val CUT_MARK = Regex("[\\[(]\\s*(?:\\.{3}|…)\\s*[\\])]")
+
+    private val CAPS_WORD = Regex("(?<![\\p{L}\\p{N}])\\p{Lu}{4,}(?![\\p{L}\\p{N}])")
+    private const val VOWELS = "AEIOUÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛÄËÏÖÜY"
+    private val ONSETS = setOf(
+        "BL", "BR", "CH", "CL", "CR", "DR", "FL", "FR", "GL", "GR", "KR", "PH", "PL", "PR",
+        "SC", "SH", "SK", "SL", "SM", "SN", "SP", "ST", "SW", "TH", "TR", "TW", "WH", "WR",
+    )
+
+    /** Whether an all-capitals word reads as a word: vowels and consonants mixed, no clumps. */
+    private fun sayable(w: String): Boolean {
+        val vowel = w.map { it in VOWELS }
+        if (vowel.none { it } || vowel.all { it }) return false
+        var run = 0
+        var last: Boolean? = null
+        for (v in vowel) {
+            run = if (v == last) run + 1 else 1
+            last = v
+            if (run >= 3) return false
+        }
+        val lead = w.takeWhile { it !in VOWELS }
+        return lead.length < 2 || lead in ONSETS
     }
 
     private fun hardSplit(s: String, max: Int): List<String> {

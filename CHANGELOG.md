@@ -9,6 +9,15 @@ build records its commit id; both show at the bottom of the side menu.
 - People followed over Nostr have the Nostr icon in the side menu and in search,
   instead of the RSS sign.
 
+- Read aloud skips the "[...]" that marks cut text (common at the end of feed
+  excerpts), and "(...)" in quotes.
+
+- Read aloud no longer pauses after an initial in a name, as in "George W. Bush".
+
+- Read aloud says capital-letter words such as YAML, NATO or UNESCO as words
+  instead of spelling them out letter by letter. Ones that can't be said as a word,
+  like HTML or PSOE, are still spelled.
+
 - The laptop page is now called the desktop page (Options → Desktop), since it
   works on any computer.
 

@@ -137,4 +137,18 @@ class SpeechTextTest {
         val text = "Los ministros de la OTAN y la UNESCO, según AEMET."
         assertEquals(text.length, SpeechText.forVoice(text).length)
     }
+
+    @Test
+    fun initialsDontEndASentence() {
+        val text = "George W. Bush met J. R. R. Tolkien fans. Then he left."
+        assertEquals(listOf(0, text.indexOf("Then")), SpeechText.sentenceStarts(text))
+        assertEquals("George W  Bush met J  R  R  Tolkien fans. Then he left.", SpeechText.forVoice(text))
+    }
+
+    @Test
+    fun capitalsBeforeADotStillEndASentence() {
+        val text = "It joined the USA. Then NATO."
+        assertEquals(listOf(0, text.indexOf("Then")), SpeechText.sentenceStarts(text))
+        assertEquals("It joined the USA. Then Nato.", SpeechText.forVoice(text))
+    }
 }

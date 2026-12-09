@@ -22,9 +22,12 @@
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.YoReader">
 
+        <!-- singleTask: links shared from other apps (the aliases below) go to the open
+             app through onNewIntent instead of starting another copy of it each time. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.YoReader">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

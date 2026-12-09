@@ -7,7 +7,7 @@ turns a cluttered web page into readable article text.
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-list.png" width="200" alt="Article list of a group">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-reader.png" width="200" alt="A cleaned-up article in the reader">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-aloud.png" width="200" alt="Reading aloud: the current paragraph is highlighted, controls at the bottom">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-aloud.png" width="200" alt="Reading aloud: the current paragraph is highlighted, controls and minutes left at the bottom">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-options.png" width="200" alt="Options: text size and read-aloud languages">
 </p>
 

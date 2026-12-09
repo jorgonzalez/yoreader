@@ -1,0 +1,6 @@
+- Read aloud shows the minutes left
+- Read aloud says words like NATO or YAML instead of spelling them, doesn't pause after initials (George W. Bush) and skips "[...]"
+- Nostr sources have the Nostr icon
+- Less battery use: pages left open no longer run in the background
+- Clean up drops sites' own "pay or accept cookies" walls
+- The laptop page is now the desktop page

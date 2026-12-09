@@ -5,10 +5,10 @@ reading (15 languages, as the phone's voices allow), and a one-tap "clean up" th
 turns a cluttered web page into readable article text.
 
 <p>
-  <img src="docs/screenshots/phone-list.png" width="200" alt="Article list of a group">
-  <img src="docs/screenshots/phone-reader.png" width="200" alt="A cleaned-up article in the reader">
-  <img src="docs/screenshots/phone-aloud.png" width="200" alt="Reading aloud: the current paragraph is highlighted, controls at the bottom">
-  <img src="docs/screenshots/phone-options.png" width="200" alt="Options: text size and read-aloud languages">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-list.png" width="200" alt="Article list of a group">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-reader.png" width="200" alt="A cleaned-up article in the reader">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-aloud.png" width="200" alt="Reading aloud: the current paragraph is highlighted, controls at the bottom">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-options.png" width="200" alt="Options: text size and read-aloud languages">
 </p>
 
 ## Download
@@ -55,7 +55,7 @@ Coroutines/Flow, OkHttp, WorkManager, Readability4J + jsoup, androidx.media
 
 ## Current state
 
-Everything below works and is in version 0.14.0.
+Everything below works and is in version 0.15.0.
 
 - **Lists:** Latest (start screen: the newest 20 unread, unsaved articles; tap Home
   again to jump to the top), Saved for later, All articles, each group and each
@@ -137,9 +137,14 @@ crossed out until then). A source whose last refresh failed has a
 ## Versions
 
 `appVersionName` in `app/build.gradle.kts` is the version (raise it and add a
-`CHANGELOG.md` entry when something notable is ready). The build number is the git
-commit count and each build embeds its commit id (`-dirty` if built with uncommitted
-changes); the side menu shows all three, e.g. `yoreader 0.2.0 · build 12 · b6a79a3`.
+`CHANGELOG.md` entry when something notable is ready). The build number,
+`appVersionCode`, is set next to it at each release: major * 10000 + minor * 100 +
+patch (0.15.0 is 1500). Each build embeds its commit id (`-dirty` if built with
+uncommitted changes); the side menu shows all three, e.g.
+`yoreader 0.15.0 · build 1500 · b6a79a3`.
+
+The store listing (title, descriptions, icon, screenshots and a changelog per build
+number) is in `fastlane/metadata/android/en-US/`, the layout F-Droid reads.
 
 ## Publishing a release
 
@@ -154,7 +159,9 @@ yoreader.signing.properties=/path/to/apk-keys/yoreader-release.properties
 Keep the key and its password backed up: an app signed with a different key can't
 update an installed yoreader. To publish:
 
-1. Raise `appVersionName` in `app/build.gradle.kts` and add a `CHANGELOG.md` entry.
+1. Raise `appVersionName` and `appVersionCode` in `app/build.gradle.kts`, add a
+   `CHANGELOG.md` entry, and a short one in
+   `fastlane/metadata/android/en-US/changelogs/<appVersionCode>.txt` (500 characters at most).
 2. Commit, so the build carries a clean commit id.
 3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/yoreader-<version>.apk`.
 4. Copy it to `releases/`; update the Download link and the SHA-256 above

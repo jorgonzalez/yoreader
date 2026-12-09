@@ -6,6 +6,8 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud no longer pauses after an initial in a name, as in "George W. Bush".
+
 - Read aloud says capital-letter words such as YAML, NATO or UNESCO as words
   instead of spelling them out letter by letter. Ones that can't be said as a word,
   like HTML or PSOE, are still spelled.

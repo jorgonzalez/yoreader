@@ -11,12 +11,20 @@ turns a cluttered web page into readable article text.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-options.png" width="200" alt="Options: text size and read-aloud languages">
 </p>
 
-## Download
+## Install
 
-**[yoreader-0.15.0.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.15.0.apk)**
-(Android 8.0 or newer). Open it on the phone and allow installing from that source
-when asked. What's in each version: [CHANGELOG.md](CHANGELOG.md). All versions are
-in [releases/](releases/).
+Needs an Android phone with Android 8.0 or newer.
+
+1. On the phone, download
+   **[yoreader-0.15.0.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.15.0.apk)**.
+2. Open the downloaded file. Android asks to allow installing apps from that
+   source (the browser or Files app): allow it, go back and tap **Install**.
+3. Open yoreader and add a source: the menu (☰) → **Add source**, then a site or
+   feed address.
+
+To update, install a newer APK the same way; your sources and articles are kept.
+What's in each version: [CHANGELOG.md](CHANGELOG.md). All versions are in
+[releases/](releases/).
 
 SHA-256 of `yoreader-0.15.0.apk`:
 
@@ -36,9 +44,10 @@ To check a download, compare it with the output of `shasum -a 256 yoreader-0.15.
 - **Read aloud.** Android `TextToSpeech` in Czech, Dutch, English, Finnish, French,
   German, Italian, Polish, Portuguese (Brazil and Portugal), Romanian, Slovak,
   Spanish, Swedish and Turkish (those with a voice on the phone, chosen in
-  Options), language detected per article, with a language switch and speed control; the paragraph being read is
-  highlighted and kept in view; keeps reading with the screen off, with controls
-  in the notification panel and on the lock screen.
+  Options), language detected per article, with a language switch and speed
+  control; the paragraph being read is highlighted and kept in view, and the
+  minutes left are shown; keeps reading with the screen off, with controls in the
+  notification panel and on the lock screen.
 - **Clean up.** Main-content extraction for any article or page you open, in the
   spirit of trafilatura, using Readability4J.
 - **Sharing.** Share a link to any app, or over Nostr with a comment, and follow
@@ -89,7 +98,7 @@ Everything below works and is in version 0.15.0.
   key and relays, and About.
 - **Desktop page:** read and save on a computer, synced through a file in Google
   Drive, with no server: see [Desktop page](#desktop-page).
-- **Tests:** 129 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
+- **Tests:** 135 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
   desktop page (`node --test web/test/`).
 
 ## Desktop page
@@ -107,7 +116,7 @@ phone keeps up to date, so there's no server and nothing to sign in to.
    reads and writes the file on your computer, and your articles never go to GitHub.
    It can also be opened from a copy of `web/` served locally.
 
-![The desktop page: groups and sources, the article list and the article](docs/screenshots/laptop-page.png)
+![The desktop page: groups and sources, the article list and the article](docs/screenshots/desktop-page.png)
 
 **Brave** turns off the feature the page needs (the File System Access API) by
 default: open `brave://flags/#file-system-access-api`, set it to Enabled, and restart.
@@ -133,6 +142,8 @@ crossed out until then). A source whose last refresh failed has a
 2. Gradle 8.9 needs JDK 17 or 21 (not 25). In Android Studio set
    Settings > Build Tools > Gradle > Gradle JDK; on the command line set `JAVA_HOME`.
 3. Sync and run the `app` configuration, or `./gradlew :app:assembleDebug`.
+4. Tests: `./gradlew :app:testDebugUnitTest` (app) and `node --test web/test/*.test.js`
+   (desktop page).
 
 ## Versions
 
@@ -195,6 +206,7 @@ app/src/main/java/com/yoreader/app/
   clean/                Clean up (main-content extraction)
   sync/                 Desktop sync file (read/write, merge, background work)
   settings/             Options stored on the phone (SharedPreferences)
+  nostr/                Nostr keys, relays, sharing and following people
   tts/                  Read aloud
   ui/shell/             Bottom bar, side drawer, now-playing bar
   ui/articles/          Article lists and swipeable rows

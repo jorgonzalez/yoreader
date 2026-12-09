@@ -79,6 +79,41 @@ object SpeechText {
         return out
     }
 
+    /**
+     * [text] as handed to the voice: the same length (word marks and the highlight
+     * use offsets into the original), with small changes so it sounds right. Capital
+     * words of 4+ letters that can be said as a word ("YAML", "NATO", "UNESCO") become
+     * "Yaml", "Nato", "Unesco", which voices say as a word instead of spelling them;
+     * ones that can't ("HTML", "PSOE", "ASML") stay as they are and are spelled.
+     */
+    fun forVoice(text: String): String =
+        CAPS_WORD.replace(text) { m ->
+            val w = m.value
+            if (sayable(w)) w[0] + w.substring(1).lowercase() else w
+        }
+
+    private val CAPS_WORD = Regex("(?<![\\p{L}\\p{N}])\\p{Lu}{4,}(?![\\p{L}\\p{N}])")
+    private const val VOWELS = "AEIOUÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛÄËÏÖÜY"
+    private val ONSETS = setOf(
+        "BL", "BR", "CH", "CL", "CR", "DR", "FL", "FR", "GL", "GR", "KR", "PH", "PL", "PR",
+        "SC", "SH", "SK", "SL", "SM", "SN", "SP", "ST", "SW", "TH", "TR", "TW", "WH", "WR",
+    )
+
+    /** Whether an all-capitals word reads as a word: vowels and consonants mixed, no clumps. */
+    private fun sayable(w: String): Boolean {
+        val vowel = w.map { it in VOWELS }
+        if (vowel.none { it } || vowel.all { it }) return false
+        var run = 0
+        var last: Boolean? = null
+        for (v in vowel) {
+            run = if (v == last) run + 1 else 1
+            last = v
+            if (run >= 3) return false
+        }
+        val lead = w.takeWhile { it !in VOWELS }
+        return lead.length < 2 || lead in ONSETS
+    }
+
     private fun hardSplit(s: String, max: Int): List<String> {
         if (s.length <= max) return listOf(s)
         val parts = mutableListOf<String>()

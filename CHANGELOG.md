@@ -6,6 +6,10 @@ build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud says capital-letter words such as YAML, NATO or UNESCO as words
+  instead of spelling them out letter by letter. Ones that can't be said as a word,
+  like HTML or PSOE, are still spelled.
+
 - The laptop page is now called the desktop page (Options → Desktop), since it
   works on any computer.
 

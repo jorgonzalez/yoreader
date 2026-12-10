@@ -11,8 +11,18 @@ object SpeechText {
      */
     fun guessLanguage(text: String): String? = LanguageGuess.guess(text, setOf("es", "en"))
 
-    /** Where a sentence ends: after . ! ? … or a closing quote, but not after an initial. */
-    private val SENTENCE_END = Regex("(?<=[.!?…»”\"])(?<!(?:^|[^\\p{L}\\p{N}])\\p{Lu}\\.)\\s+")
+    /**
+     * Where a sentence ends: after . ! ? … or a closing quote, but not
+     * - after an initial ("George W. Bush"),
+     * - between the parts of an abbreviation ("EE. UU.", "U. S. A."),
+     * - before a lowercase word ("en EE.UU. creen", "aprox. un"): sentences start
+     *   with a capital, so the dot belongs to an abbreviation.
+     */
+    private val SENTENCE_END = Regex(
+        "(?<=[.!?…»”\"])(?<!(?:^|[^\\p{L}\\p{N}])\\p{Lu}\\.)" +
+            "(?!(?<=(?<![\\p{L}\\p{N}])\\p{Lu}{1,3}\\.)\\s+\\p{Lu}{1,3}\\.(?![\\p{L}\\p{N}]))" +
+            "\\s+(?!\\p{Ll})",
+    )
 
     /**
      * The dot of an initial in a name: the "W." of "George W. Bush", each of

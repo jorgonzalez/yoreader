@@ -1,0 +1,1 @@
+- Read aloud says quoted words in a slightly higher voice, with a short pause before and after them, so quotes stand out as when a person reads aloud

@@ -64,7 +64,7 @@ Coroutines/Flow, OkHttp, WorkManager, Readability4J + jsoup, androidx.media
 
 ## Current state
 
-Everything below works and is in version 0.15.1.
+Everything below works and is in version 0.16.0.
 
 - **Lists:** Latest (start screen: the newest 20 unread, unsaved articles; tap Home
   again to jump to the top), Saved for later, All articles, each group and each
@@ -152,9 +152,9 @@ crossed out until then). A source whose last refresh failed has a
 `versionName` in `app/build.gradle.kts` (`defaultConfig`) is the version (raise it
 and add a `CHANGELOG.md` entry when something notable is ready). The build number,
 `versionCode`, is set next to it at each release: major * 10000 + minor * 100 +
-patch (0.15.1 is 1501). Both are written as plain values so F-Droid can read them.
+patch (0.16.0 is 1600). Both are written as plain values so F-Droid can read them.
 Each build embeds its commit id (`-dirty` if built with uncommitted changes); the
-side menu shows all three, e.g. `yoreader 0.15.1 · build 1501 · b6a79a3`.
+side menu shows all three, e.g. `yoreader 0.16.0 · build 1600 · b6a79a3`.
 
 The store listing (title, descriptions, icon, screenshots and a changelog per build
 number) is in `fastlane/metadata/android/en-US/`, the layout F-Droid reads.

@@ -64,7 +64,7 @@ Coroutines/Flow, OkHttp, WorkManager, Readability4J + jsoup, androidx.media
 
 ## Current state
 
-Everything below works and is in version 0.15.0.
+Everything below works and is in version 0.15.1.
 
 - **Lists:** Latest (start screen: the newest 20 unread, unsaved articles; tap Home
   again to jump to the top), Saved for later, All articles, each group and each
@@ -148,12 +148,12 @@ crossed out until then). A source whose last refresh failed has a
 
 ## Versions
 
-`appVersionName` in `app/build.gradle.kts` is the version (raise it and add a
-`CHANGELOG.md` entry when something notable is ready). The build number,
-`appVersionCode`, is set next to it at each release: major * 10000 + minor * 100 +
-patch (0.15.0 is 1500). Each build embeds its commit id (`-dirty` if built with
-uncommitted changes); the side menu shows all three, e.g.
-`yoreader 0.15.0 · build 1500 · b6a79a3`.
+`versionName` in `app/build.gradle.kts` (`defaultConfig`) is the version (raise it
+and add a `CHANGELOG.md` entry when something notable is ready). The build number,
+`versionCode`, is set next to it at each release: major * 10000 + minor * 100 +
+patch (0.15.1 is 1501). Both are written as plain values so F-Droid can read them.
+Each build embeds its commit id (`-dirty` if built with uncommitted changes); the
+side menu shows all three, e.g. `yoreader 0.15.1 · build 1501 · b6a79a3`.
 
 The store listing (title, descriptions, icon, screenshots and a changelog per build
 number) is in `fastlane/metadata/android/en-US/`, the layout F-Droid reads.
@@ -171,9 +171,9 @@ yoreader.signing.properties=/path/to/apk-keys/yoreader-release.properties
 Keep the key and its password backed up: an app signed with a different key can't
 update an installed yoreader. To publish:
 
-1. Raise `appVersionName` and `appVersionCode` in `app/build.gradle.kts`, add a
+1. Raise `versionName` and `versionCode` in `app/build.gradle.kts`, add a
    `CHANGELOG.md` entry, and a short one in
-   `fastlane/metadata/android/en-US/changelogs/<appVersionCode>.txt` (500 characters at most).
+   `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (500 characters at most).
 2. Commit, so the build carries a clean commit id.
 3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/yoreader-<version>.apk`.
 4. Copy it to `releases/`; update the Download link and the SHA-256 above

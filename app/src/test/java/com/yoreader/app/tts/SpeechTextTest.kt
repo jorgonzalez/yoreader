@@ -172,4 +172,32 @@ class SpeechTextTest {
         )
         assertEquals("Wait... and see", SpeechText.forVoice("Wait... and see"))
     }
+
+    @Test
+    fun findsQuotes() {
+        val text = "Su “total rechazo” a la orden. “No estamos dispuestos a estos atropellos”, apuntan. " +
+            "«Es el camino equivocado» y \"lo diremos\". Un “…” vacío y un “abierto"
+        val found = SpeechText.quotes(text).map { text.substring(it) }
+        assertEquals(
+            listOf("“total rechazo”", "“No estamos dispuestos a estos atropellos”", "«Es el camino equivocado»", "\"lo diremos\""),
+            found,
+        )
+    }
+
+    @Test
+    fun splitsAPieceAtItsQuotes() {
+        val text = "Dijo: “no vamos a parar nunca”, y se fue."
+        val q = SpeechText.quotes(text)
+        val runs = SpeechText.splitAtQuotes(0, text.length, q).map { (s, e, quoted) -> text.substring(s, e) to quoted }
+        assertEquals(
+            listOf("Dijo: " to false, "“no vamos a parar nunca”" to true, ", y se fue." to false),
+            runs,
+        )
+        // A piece that starts inside the quote (e.g. resuming mid-quote) keeps it quoted.
+        val from = text.indexOf("parar")
+        assertEquals(
+            listOf("parar nunca”" to true, ", y se fue." to false),
+            SpeechText.splitAtQuotes(from, text.length, q).map { (s, e, quoted) -> text.substring(s, e) to quoted },
+        )
+    }
 }

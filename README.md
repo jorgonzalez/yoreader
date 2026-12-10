@@ -16,7 +16,7 @@ turns a cluttered web page into readable article text.
 Needs an Android phone with Android 8.0 or newer.
 
 1. On the phone, download
-   **[yoreader-0.15.0.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.15.0.apk)**.
+   **[yoreader-0.15.1.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.15.1.apk)**.
 2. Open the downloaded file. Android asks to allow installing apps from that
    source (the browser or Files app): allow it, go back and tap **Install**.
 3. Open yoreader and add a source: the menu (☰) → **Add source**, then a site or
@@ -26,15 +26,15 @@ To update, install a newer APK the same way; your sources and articles are kept.
 What's in each version: [CHANGELOG.md](CHANGELOG.md). All versions are in
 [releases/](releases/).
 
-SHA-256 of `yoreader-0.15.0.apk`:
+SHA-256 of `yoreader-0.15.1.apk`:
 
 ```
-a33e96a2681c3ba60439451654ade8cc494f2fb30cfd9e0939c8d53c7fbb95a1
+0ccb4d846ae3574e91a29eaa523b8f22c9984472036105d1424cd1e520c99088
 ```
 
-To check a download, compare it with the output of `shasum -a 256 yoreader-0.15.0.apk`
-(macOS), `sha256sum yoreader-0.15.0.apk` (Linux) or
-`Get-FileHash yoreader-0.15.0.apk` (Windows PowerShell).
+To check a download, compare it with the output of `shasum -a 256 yoreader-0.15.1.apk`
+(macOS), `sha256sum yoreader-0.15.1.apk` (Linux) or
+`Get-FileHash yoreader-0.15.1.apk` (Windows PowerShell).
 
 ## Features
 
@@ -174,12 +174,14 @@ update an installed yoreader. To publish:
 1. Raise `versionName` and `versionCode` in `app/build.gradle.kts`, add a
    `CHANGELOG.md` entry, and a short one in
    `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (500 characters at most).
-2. Commit, so the build carries a clean commit id.
-3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/yoreader-<version>.apk`.
+2. Commit ("Version <version>"), so the build carries a clean commit id.
+3. `./gradlew clean assembleRelease` → `app/build/outputs/apk/release/yoreader-<version>.apk`.
+   Builds are reproducible: a clean build of the same commit gives the same APK,
+   apart from the signature (F-Droid can check this and ship our signed APK).
 4. Copy it to `releases/`; update the Download link and the SHA-256 above
    (`shasum -a 256 releases/yoreader-<version>.apk`); commit and push.
-5. Tag that commit and push the tag:
-   `git tag -a v<version> -m "yoreader <version>" && git push origin v<version>`.
+5. Tag the "Version" commit of step 2, the one the APK was built from, and push the tag:
+   `git tag -a v<version> -m "yoreader <version>" <commit> && git push origin v<version>`.
 
 ## Roadmap
 

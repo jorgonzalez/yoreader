@@ -86,6 +86,7 @@ Everything below works and is in version 0.15.1.
   paragraph being read is highlighted and followed, and the minutes left are shown. Keeps reading with the screen
   off, with controls on the lock screen and headset, car and watch buttons. The app
   plays the speech itself as one continuous stream, so first words aren't cut.
+  Quoted words are read in a slightly higher voice, with a short pause around them.
 - **Sharing:** Share sends the title and link to any app (WhatsApp, Signal, email…).
   With a Nostr key (Options → Nostr), **Share on Nostr** publishes the link with an
   optional comment; add someone's npub as a source to read what they share. Relays
@@ -99,7 +100,7 @@ Everything below works and is in version 0.15.1.
   key and relays, and About.
 - **Desktop page:** read and save on a computer, synced through a file in Google
   Drive, with no server: see [Desktop page](#desktop-page).
-- **Tests:** 138 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
+- **Tests:** 140 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
   desktop page (`node --test web/test/`).
 
 ## Desktop page

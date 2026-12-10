@@ -15,6 +15,9 @@ every build records its commit id; both show at the bottom of the side menu.
   "FF.AA.": their dots were taken for sentence ends, and the voice got the text cut
   there.
 
+- Cleaned-up articles no longer show their title twice when the site's headline
+  has quotes the page title leaves out (e.g. “No es el camino” on animalshealth.es).
+
 ## 0.15.0 - 2026-12-09
 
 - People followed over Nostr have the Nostr icon in the side menu and in search,

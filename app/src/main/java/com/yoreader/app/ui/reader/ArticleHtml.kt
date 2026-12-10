@@ -68,14 +68,22 @@ internal object ArticleHtml {
     /**
      * Cleaned pages often repeat the headline as their first heading; we already show
      * the title in our header, so an early heading with the same text is removed.
+     * Only letters and digits are compared: the page's title often drops the
+     * headline's quotes (“No es el camino” in the headline, No es el camino in the title).
      */
     internal fun withoutRepeatedTitle(bodyHtml: String, title: String): String {
-        val wanted = SearchText.normalize(Html.toPlainText(title))
+        val wanted = comparable(title)
         val match = HEADING.find(bodyHtml) ?: return bodyHtml
         if (match.range.first > 3_000) return bodyHtml
-        val heading = SearchText.normalize(Html.toPlainText(match.groupValues[2]))
-        return if (heading == wanted) bodyHtml.removeRange(match.range) else bodyHtml
+        val heading = comparable(match.groupValues[2])
+        return if (heading.isNotEmpty() && heading == wanted) bodyHtml.removeRange(match.range) else bodyHtml
     }
+
+    private val NOT_LETTER_OR_DIGIT = Regex("[^\\p{L}\\p{N}]+")
+
+    /** [html]'s text, folded, with only its letters and digits. */
+    private fun comparable(html: String): String =
+        SearchText.normalize(Html.toPlainText(html)).replace(NOT_LETTER_OR_DIGIT, "")
 
     /** [body]: already prepared by [readable] (or our own placeholder). */
     private fun page(title: String, meta: List<String>, body: String, language: String?): String {

@@ -136,6 +136,52 @@ object SpeechText {
         return lead.length < 2 || lead in ONSETS
     }
 
+    /** Opening quote marks and the mark that closes each. */
+    private val QUOTE_PAIRS = mapOf('“' to '”', '«' to '»', '„' to '“', '"' to '"')
+
+    /**
+     * Where [text] quotes someone: the ranges from an opening quote mark to its closing
+     * one (both included), with at least one word inside. A quote mark left open is ignored.
+     */
+    fun quotes(text: String): List<IntRange> {
+        val out = mutableListOf<IntRange>()
+        var i = 0
+        while (i < text.length) {
+            val close = QUOTE_PAIRS[text[i]]
+            if (close == null) {
+                i++
+                continue
+            }
+            val end = text.indexOf(close, i + 1)
+            if (end < 0) {
+                i++
+                continue
+            }
+            if (text.substring(i + 1, end).any { it.isLetterOrDigit() }) out += i..end
+            i = end + 1
+        }
+        return out
+    }
+
+    /**
+     * Cuts [from, end) of a text whose quotes are [quotes] into runs that are all
+     * quoted or all not: (start, end, quoted) each, in order, none empty.
+     */
+    fun splitAtQuotes(from: Int, end: Int, quotes: List<IntRange>): List<Triple<Int, Int, Boolean>> {
+        val out = mutableListOf<Triple<Int, Int, Boolean>>()
+        var at = from
+        for (q in quotes) {
+            val qs = q.first.coerceAtLeast(from)
+            val qe = (q.last + 1).coerceAtMost(end)
+            if (qs >= qe) continue
+            if (qs > at) out += Triple(at, qs, false)
+            out += Triple(qs, qe, true)
+            at = qe
+        }
+        if (at < end) out += Triple(at, end, false)
+        return out
+    }
+
     private fun hardSplit(s: String, max: Int): List<String> {
         if (s.length <= max) return listOf(s)
         val parts = mutableListOf<String>()

@@ -45,8 +45,11 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         fun measured(run: Int, chars: Int, millis: Long)
     }
 
-    /** A piece of chunk [index] starting at character [from] of it; [text] is what the engine reads. */
-    class Part(val index: Int, val from: Int, val text: String, val pauseAfterMs: Long) {
+    /**
+     * A piece of chunk [index] starting at character [from] of it; [text] is what the
+     * engine reads, at voice [pitch] (1 = normal), followed by [pauseAfterMs] of silence.
+     */
+    class Part(val index: Int, val from: Int, val text: String, val pauseAfterMs: Long, val pitch: Float = 1f) {
         fun id(run: Int) = "$run:$index:$from"
     }
 

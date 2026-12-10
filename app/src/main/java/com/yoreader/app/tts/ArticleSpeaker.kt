@@ -413,21 +413,44 @@ class ArticleSpeaker(
         val parts = (first until chunks.size).flatMap { i ->
             val text = chunks[i]
             val starts = SpeechText.pieceStarts(text, if (i == first) start else 0, FIRST_PIECE, PIECE)
-            starts.mapIndexed { j, from ->
+            val quotes = SpeechText.quotes(text)
+            starts.flatMapIndexed { j, from ->
                 val end = starts.getOrElse(j + 1) { text.length }
-                SpeechAudio.Part(i, from, text.substring(from, end), 0L)
+                SpeechText.splitAtQuotes(from, end, quotes).map { (s, e, quoted) ->
+                    Run(i, s, text.substring(s, e), quoted)
+                }
             }
-        }.filter { it.text.isNotBlank() }
+        }.filter { it.text.isNotBlank() }.let(::withQuoteVoice)
         if (parts.isEmpty()) {
             finished()
             return
         }
         engine.stop() // drops anything an earlier run still had queued
         audio.start(run, parts) { part, file ->
+            // The engine takes the pitch with each request, so quotes can have their own.
+            engine.setPitch(part.pitch)
             engine.synthesizeToFile(SpeechText.forVoice(part.text), null, file, part.id(run)) == TextToSpeech.SUCCESS
         }
         _state.update { at(it.copy(status = Status.SPEAKING), first, start) }
     }
+
+    /** Text of chunk [index] from character [from], all quoted or all not. */
+    private data class Run(val index: Int, val from: Int, val text: String, val quoted: Boolean)
+
+    /**
+     * [runs] as parts for the engine. Quotes are read a little higher ([QUOTE_PITCH]),
+     * with a short pause ([QUOTE_PAUSE_MS]) before and after them, so they stand out
+     * from the text around them as when a person reads aloud.
+     */
+    private fun withQuoteVoice(runs: List<Run>): List<SpeechAudio.Part> =
+        runs.mapIndexed { k, r ->
+            val nextQuoted = runs.getOrNull(k + 1)?.quoted == true
+            SpeechAudio.Part(
+                r.index, r.from, r.text,
+                pauseAfterMs = if (r.quoted || nextQuoted) QUOTE_PAUSE_MS else 0L,
+                pitch = if (r.quoted) QUOTE_PITCH else 1f,
+            )
+        }
 
     /** [s] positioned at character [offset] of chunk [index]. */
     private fun at(s: State, index: Int, offset: Int): State {
@@ -493,6 +516,10 @@ class ArticleSpeaker(
         /** Characters in the first piece made into audio after a (re)start, and in the others. */
         const val FIRST_PIECE = 1
         const val PIECE = 400
+        /** The voice's pitch for quoted words (1 = normal). */
+        const val QUOTE_PITCH = 1.2f
+        /** Silence before and after a quote, in ms. */
+        const val QUOTE_PAUSE_MS = 200L
     }
 
     /** The engine writing pieces to files: passed on to [audio], which plays them. */

@@ -11,6 +11,10 @@ every build records its commit id; both show at the bottom of the side menu.
   of the app each time: the page opens in the yoreader that is already open, so
   several shares no longer stack up copies that each use memory.
 
+- Read aloud no longer pauses inside abbreviations such as "EE.UU.", "EE. UU." or
+  "FF.AA.": their dots were taken for sentence ends, and the voice got the text cut
+  there.
+
 ## 0.15.0 - 2026-12-09
 
 - People followed over Nostr have the Nostr icon in the side menu and in search,

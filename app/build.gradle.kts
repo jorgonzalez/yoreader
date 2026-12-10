@@ -8,13 +8,11 @@ plugins {
 }
 
 // --- Versioning -------------------------------------------------------------------
-// versionName and versionCode are set by hand at each release (see CHANGELOG.md), so
-// F-Droid can read them from the source at each tag. versionCode is
-// major * 10000 + minor * 100 + patch (0.15.0 -> 1500); the changelog for each is in
-// fastlane/metadata/android/en-US/changelogs/<versionCode>.txt. The commit id comes
-// from git, so each build says what code it is ("unknown" without git).
-val appVersionName = "0.15.0"
-val appVersionCode = 1500
+// versionName and versionCode are set by hand at each release in defaultConfig below
+// (see CHANGELOG.md), written as literals so F-Droid can read them from the source at
+// each tag. versionCode is major * 10000 + minor * 100 + patch (0.15.1 -> 1501); the
+// changelog for each is in fastlane/metadata/android/en-US/changelogs/<versionCode>.txt.
+// The commit id comes from git, so each build says what code it is ("unknown" without git).
 
 fun git(vararg args: String): String? = try {
     providers.exec {
@@ -49,8 +47,8 @@ android {
         applicationId = "com.yoreader.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = appVersionCode
-        versionName = appVersionName
+        versionCode = 1501
+        versionName = "0.15.1"
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
     }
 
@@ -95,6 +93,13 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    // No Google-encrypted list of dependencies in the APK or bundle: only Google Play
+    // can read it, and F-Droid flags it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 }
 

@@ -76,7 +76,8 @@ Everything below works and is in version 0.15.0.
   again switches between the cleaned and the feed version.
 - **In-app pages:** links and original pages open inside the app (a small browser)
   with Read aloud, Clean up, Share and Open in browser. From Brave, Chrome or any
-  app, **Share → yoreader → Clean up / Read aloud** opens a page there.
+  app, **Share → yoreader → Clean up / Read aloud** opens a page there, in the
+  yoreader that is already open.
 - **Clean up:** keeps just the article (Readability4J + jsoup), dropping menus,
   cookie notices and consent dialogs. Sites that block apps are cleaned from an
   invisible browser view instead.
@@ -98,7 +99,7 @@ Everything below works and is in version 0.15.0.
   key and relays, and About.
 - **Desktop page:** read and save on a computer, synced through a file in Google
   Drive, with no server: see [Desktop page](#desktop-page).
-- **Tests:** 135 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
+- **Tests:** 138 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
   desktop page (`node --test web/test/`).
 
 ## Desktop page

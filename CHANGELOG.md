@@ -18,6 +18,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Cleaned-up articles no longer show their title twice when the site's headline
   has quotes the page title leaves out (e.g. “No es el camino” on animalshealth.es).
 
+- Clean up drops ad boxes that sites name in Spanish or English ("publi",
+  "publicidad", "anuncio", "ad", "advert", "sponsor"), such as the banner above
+  animalshealth.es articles.
+
 ## 0.15.0 - 2026-12-09
 
 - People followed over Nostr have the Nostr icon in the side menu and in search,

@@ -226,4 +226,21 @@ class ArticleCleanerTest {
         assertTrue(result is CleanResult.Success)
         assertTrue((result as CleanResult.Success).text.contains("Párrafo número 6"))
     }
+
+    @Test
+    fun dropsNamedAdBoxesButKeepsTheArticle() {
+        // animalshealth.es: the banner sits in div.publi right above the article.
+        val withAd = page
+            .replace("<h1>", "<div class=\"publi\"><a href=\"https://ads.example/x\"><img src=\"/publicidad/letifend.png\"></a></div><h1>")
+            .replace("<figure>", "<div id=\"ad-slot_2\">Publicidad</div><figure>")
+        val result = ArticleCleaner.extract(withAd.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("letifend" in result.html)
+        assertFalse("Publicidad" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+
+        // A long element with such a name is content, not an ad box.
+        val named = page.replace("<article>", "<article class=\"ad-free\">")
+        val kept = ArticleCleaner.extract(named.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue("Párrafo número 1" in kept.text)
+    }
 }

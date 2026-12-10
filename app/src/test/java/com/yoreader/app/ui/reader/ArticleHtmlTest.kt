@@ -15,6 +15,17 @@ class ArticleHtmlTest {
     }
 
     @Test
+    fun removesHeadingThatRepeatsTheTitleWithOtherQuotes() {
+        // animalshealth.es: the page title drops the headline's quotes; an ad comes first.
+        val body = "<p><a href=\"/ad\"><img src=\"/banner.png\"></a></p>" +
+            "<h1>Ganaderos critican la decisión de Castilla y León: “No es el camino”</h1><p>Texto</p>"
+        assertEquals(
+            "<p><a href=\"/ad\"><img src=\"/banner.png\"></a></p><p>Texto</p>",
+            ArticleHtml.withoutRepeatedTitle(body, "Ganaderos critican la decisión de Castilla y León: No es el camino"),
+        )
+    }
+
+    @Test
     fun keepsOtherHeadings() {
         val body = "<h2>Una sección</h2><p>Texto</p>"
         assertEquals(body, ArticleHtml.withoutRepeatedTitle(body, "Otro título"))

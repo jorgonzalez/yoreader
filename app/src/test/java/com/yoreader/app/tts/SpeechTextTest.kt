@@ -146,6 +146,18 @@ class SpeechTextTest {
     }
 
     @Test
+    fun abbreviationsDontEndASentence() {
+        val text = "En EE.UU. creen que va bien. En EE. UU. votan y las FF.AA. aprox. un mes. Luego U. S. A. ganó."
+        assertEquals(
+            listOf(0, text.indexOf("En EE. UU."), text.indexOf("Luego")),
+            SpeechText.sentenceStarts(text),
+        )
+        // A capital after the abbreviation may start a new sentence.
+        val end = "Vive en EE.UU. Ahora trabaja."
+        assertEquals(listOf(0, end.indexOf("Ahora")), SpeechText.sentenceStarts(end))
+    }
+
+    @Test
     fun capitalsBeforeADotStillEndASentence() {
         val text = "It joined the USA. Then NATO."
         assertEquals(listOf(0, text.indexOf("Then")), SpeechText.sentenceStarts(text))

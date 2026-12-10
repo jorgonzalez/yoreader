@@ -184,11 +184,33 @@ class ArticleCleaner(private val client: OkHttpClient) {
             }
         }
 
+        /**
+         * A class or id that names an ad box: "publi", "publicidad", "anuncio" (Spanish
+         * sites: animalshealth.es puts its banner in div.publi), "ad", "ads", "advert",
+         * "sponsor", alone or as a part ("ad-slot", "publi_top", "ads2"). Not "banner":
+         * sites use it for the article's main photo too.
+         * Readability only knows some English ones, and keeps a banner sitting at the
+         * top of the article.
+         */
+        private val AD_NAME = Regex(
+            "(?i)(?:^|[-_])(?:publi|publicidad|anuncios?|ads?|adv|advert|advertisement|sponsor(?:ed)?)(?:$|[-_\\d])",
+        )
+        /** Ad boxes have little text; anything longer is kept, so an article is never lost. */
+        private const val AD_MAX_CHARS = 200
+
+        private fun removeAdBoxes(document: Document) {
+            for (e in document.select("[class], [id]")) {
+                val named = e.classNames().any { AD_NAME.containsMatchIn(it) } || AD_NAME.containsMatchIn(e.id())
+                if (named && e.text().length < AD_MAX_CHARS && e.tagName() != "body") e.remove()
+            }
+        }
+
         private inline fun extract(url: String, parse: () -> Document): CleanResult {
             return try {
                 val document = parse()
                 if (isBrowserCheck(document)) return CleanResult.Failure(BROWSERS_ONLY, blocked = true)
                 removeConsentDialogs(document)
+                removeAdBoxes(document)
                 keepLongShareElements(document)
                 unwrapPageForms(document)
                 val article = Readability4JExtended(url, document).parse()

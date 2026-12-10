@@ -1,11 +1,11 @@
 # Changelog
 
-Versions are `major.minor.patch`, set in `app/build.gradle.kts` (`appVersionName`).
+Versions are `major.minor.patch`, set in `app/build.gradle.kts` (`versionName`).
 The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.15.1 - 2026-12-10
 
 - Sharing pages to yoreader (Clean up / Read aloud) no longer starts another copy
   of the app each time: the page opens in the yoreader that is already open, so

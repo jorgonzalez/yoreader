@@ -1,0 +1,4 @@
+- Pages shared to yoreader open in the app that is already open, instead of a new copy each time
+- Read aloud no longer pauses inside abbreviations like EE.UU.
+- Cleaned-up articles no longer show their title twice
+- Clean up drops ad boxes

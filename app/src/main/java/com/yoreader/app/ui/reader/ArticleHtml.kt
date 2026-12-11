@@ -156,6 +156,17 @@ internal object ArticleHtml {
     const val READ_FUNCTION = "yrRead"
 
     /**
+     * Where a tap on a paragraph goes: the page navigates to "yoreader-tap:<paragraph>",
+     * which the app catches as a link ([tappedParagraph]) and reads aloud from there.
+     * Taps on links are left alone.
+     */
+    const val TAP_SCHEME = "yoreader-tap"
+
+    /** The paragraph a tap reported through [TAP_SCHEME], or null for any other link. */
+    fun tappedParagraph(url: String): Int? =
+        url.takeIf { it.startsWith("$TAP_SCHEME:") }?.substringAfter(':')?.toIntOrNull()
+
+    /**
      * Stands for the text size in a built page; [ArticleWebView] fills it in when loading
      * (so a size change doesn't count as new content) and later changes it with
      * [zoomScript], without reloading.
@@ -177,6 +188,13 @@ internal object ArticleHtml {
           }
           return null;
         }
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest || e.target.closest('a')) return;
+          var el = e.target.closest('[${Html.PARAGRAPH_ATTR}]');
+          if (!el) return;
+          var n = parseInt(el.getAttribute('${Html.PARAGRAPH_ATTR}').split(' ')[0], 10);
+          if (!isNaN(n)) window.location.href = '$TAP_SCHEME:' + n;
+        });
         function $READ_FUNCTION(i, progress, follow) {
           var el = i >= 0 ? yrFind(i) : null;
           if (el !== yrEl) {

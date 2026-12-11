@@ -179,7 +179,7 @@ class SpeechTextTest {
             "«Es el camino equivocado» y \"lo diremos\". Un “…” vacío y un “abierto"
         val found = SpeechText.quotes(text).map { text.substring(it) }
         assertEquals(
-            listOf("“total rechazo”", "“No estamos dispuestos a estos atropellos”", "«Es el camino equivocado»", "\"lo diremos\""),
+            listOf("“total rechazo”", "“No estamos dispuestos a estos atropellos”,", "«Es el camino equivocado»", "\"lo diremos\"."),
             found,
         )
     }
@@ -190,14 +190,22 @@ class SpeechTextTest {
         val q = SpeechText.quotes(text)
         val runs = SpeechText.splitAtQuotes(0, text.length, q).map { (s, e, quoted) -> text.substring(s, e) to quoted }
         assertEquals(
-            listOf("Dijo: " to false, "“no vamos a parar nunca”" to true, ", y se fue." to false),
+            listOf("Dijo: " to false, "“no vamos a parar nunca”," to true, " y se fue." to false),
             runs,
         )
         // A piece that starts inside the quote (e.g. resuming mid-quote) keeps it quoted.
         val from = text.indexOf("parar")
         assertEquals(
-            listOf("parar nunca”" to true, ", y se fue." to false),
+            listOf("parar nunca”," to true, " y se fue." to false),
             SpeechText.splitAtQuotes(from, text.length, q).map { (s, e, quoted) -> text.substring(s, e) to quoted },
         )
+    }
+
+    @Test
+    fun punctuationAfterAQuoteIsNotLeftAlone() {
+        // A lone "." after the quote was read out as "punto".
+        val text = "Lo llamó “un error”. Luego (“basta”). Y «ya»…"
+        val runs = SpeechText.splitAtQuotes(0, text.length, SpeechText.quotes(text)).map { text.substring(it.first, it.second) }
+        assertEquals(listOf("Lo llamó ", "“un error”.", " Luego (", "“basta”).", " Y ", "«ya»…"), runs)
     }
 }

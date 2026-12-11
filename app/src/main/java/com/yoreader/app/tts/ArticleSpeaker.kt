@@ -158,6 +158,7 @@ class ArticleSpeaker(
      * language such as "es" or "pt", a voice id like "pt-BR", or null for the device
      * default), among the languages turned on. Replaces whatever was being read.
      * [pageUrl] marks a web page (not a stored article), so the UI can link back to it.
+     * Reading starts at paragraph [fromParagraph] (0 is the title).
      */
     fun play(
         articleId: Long,
@@ -167,6 +168,7 @@ class ArticleSpeaker(
         pageUrl: String? = null,
         sourceKey: String? = null,
         contentKey: String? = null,
+        fromParagraph: Int = 0,
     ) {
         val all = listOf(title) + paragraphs
         // Chunks never span paragraphs (long ones are split), so each chunk maps to one.
@@ -200,14 +202,31 @@ class ArticleSpeaker(
             ?: choices.first()
         locale = localeFor(lang)
         _rate.value = rateFor(lang)
+        val first = chunkParagraph.indexOfFirst { it >= fromParagraph }.coerceAtLeast(0)
         _state.value = at(
             State(
-                Status.PREPARING, articleId, title, 0, text.size, pageUrl = pageUrl, language = lang,
+                Status.PREPARING, articleId, title, first, text.size, pageUrl = pageUrl, language = lang,
                 contentKey = contentKey,
             ),
-            0, 0,
+            first, 0,
         )
-        withEngine { speakFrom(0) }
+        withEngine { speakFrom(first) }
+    }
+
+    /**
+     * While reading (or paused), goes on from paragraph [paragraph] of the same text
+     * (a tap on it). False when nothing is being read, so the caller starts reading.
+     */
+    fun readFromParagraph(paragraph: Int): Boolean {
+        val s = _state.value
+        if (!s.isActive) return false
+        val chunk = chunkParagraph.indexOfFirst { it >= paragraph }.takeIf { it >= 0 } ?: return false
+        session++ // the stop below triggers callbacks we don't want to act on
+        halt()
+        resumeOffset = 0
+        _state.update { at(it.copy(status = Status.PREPARING), chunk, 0) }
+        withEngine { speakFrom(chunk) }
+        return true
     }
 
     fun pause() {

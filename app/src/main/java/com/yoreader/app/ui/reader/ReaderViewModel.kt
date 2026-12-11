@@ -142,7 +142,26 @@ class ReaderViewModel(
                 ArticleSpeaker.Status.IDLE -> Unit
             }
         }
+        start(fromParagraph = 0)
+    }
 
+    /**
+     * A tap on paragraph [index] of the version on screen: reads aloud from there,
+     * jumping to it if that version of this article is already being read.
+     */
+    fun readFromParagraph(index: Int) {
+        val a = article.value?.article ?: return
+        val s = app.speaker.state.value
+        val useCleaned = a.cleanedHtml != null && !showFeedVersion.value
+        val key = if (useCleaned) CONTENT_CLEANED else CONTENT_FEED
+        if (s.articleId == a.id && s.contentKey == key && app.speaker.readFromParagraph(index)) return
+        start(fromParagraph = index)
+    }
+
+    /** Starts reading the version on screen aloud from paragraph [fromParagraph]. */
+    private fun start(fromParagraph: Int) {
+        val a = article.value?.article ?: return
+        val speaker = app.speaker
         // Exactly the paragraphs on screen, so the reader can highlight and follow them.
         val useCleaned = a.cleanedHtml != null && !showFeedVersion.value
         val paragraphs = ArticleHtml.readable(a, cleaned = useCleaned)?.paragraphs.orEmpty()
@@ -157,6 +176,7 @@ class ReaderViewModel(
             a.id, a.title, paragraphs, language,
             sourceKey = "feed:${a.feedId}",
             contentKey = if (useCleaned) CONTENT_CLEANED else CONTENT_FEED,
+            fromParagraph = fromParagraph,
         )
     }
 

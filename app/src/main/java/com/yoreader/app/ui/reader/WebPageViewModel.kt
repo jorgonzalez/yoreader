@@ -166,7 +166,14 @@ class WebPageViewModel(
         }
     }
 
-    private fun play(page: CleanedPage) {
+    /** A tap on paragraph [index] of the cleaned page: reads aloud from there (or jumps there). */
+    fun readFromParagraph(index: Int) {
+        val page = cleaned.value ?: return
+        if (speaker.state.value.pageUrl == page.url && speaker.readFromParagraph(index)) return
+        play(page, index)
+    }
+
+    private fun play(page: CleanedPage, fromParagraph: Int = 0) {
         speaker.play(
             articleId = idFor(page.url),
             title = page.title,
@@ -175,6 +182,7 @@ class WebPageViewModel(
             language = page.language,
             pageUrl = page.url,
             sourceKey = "site:${page.host}",
+            fromParagraph = fromParagraph,
         )
     }
 

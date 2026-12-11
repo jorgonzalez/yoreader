@@ -42,4 +42,14 @@ class ArticleHtmlTest {
     fun builtPagesCarryTheZoomToken() {
         assert(ArticleHtml.sample().contains("--yr-zoom: ${ArticleHtml.ZOOM_TOKEN}"))
     }
+
+    @Test
+    fun tapsOnParagraphsComeBackAsTheirNumber() {
+        assertEquals(3, ArticleHtml.tappedParagraph("${ArticleHtml.TAP_SCHEME}:3"))
+        assertEquals(0, ArticleHtml.tappedParagraph("${ArticleHtml.TAP_SCHEME}:0"))
+        assertEquals(null, ArticleHtml.tappedParagraph("https://example.com/3"))
+        assertEquals(null, ArticleHtml.tappedParagraph("${ArticleHtml.TAP_SCHEME}:x"))
+        // Every built page listens for those taps.
+        assert(ArticleHtml.sample().contains("'${ArticleHtml.TAP_SCHEME}:' + n"))
+    }
 }

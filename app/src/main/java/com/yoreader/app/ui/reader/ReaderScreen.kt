@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.Flow
  * open the original page (in the app), open in browser and version switching. Links
  * in the text also open in the app. While the article is read aloud, the paragraph
  * being read is highlighted and kept in view (until you scroll; Follow brings it back).
+ * Tapping a paragraph reads aloud from it (or jumps there while reading).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +71,8 @@ fun ReaderScreen(
     onSetRead: (Boolean) -> Unit,
     /** Opens a link inside the app (where it can be cleaned up and read aloud). */
     onOpenLink: (String) -> Unit,
+    /** A paragraph was tapped: read aloud from it (0 is the title). */
+    onReadFrom: (Int) -> Unit = {},
     /** Whether there's a Nostr key, so Share also offers "Share on Nostr". */
     canShareOnNostr: Boolean = false,
     sharingOnNostr: Boolean = false,
@@ -232,7 +235,7 @@ fun ReaderScreen(
                 ArticleWebView(
                     html = html,
                     baseUrl = link ?: item.feedUrl,
-                    onLinkClick = onOpenLink,
+                    onLinkClick = { url -> ArticleHtml.tappedParagraph(url)?.let(onReadFrom) ?: onOpenLink(url) },
                     reading = follow.reading,
                     follow = follow.following,
                     onUserScroll = follow.stop,

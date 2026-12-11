@@ -26,6 +26,18 @@ class ArticleHtmlTest {
     }
 
     @Test
+    fun titleWithTheSiteStillMatchesTheHeading() {
+        // elpais.com: the page title adds " | Noticias de Madrid" to the headline.
+        val title = "Vox pide a Ayuso que aplique la prioridad nacional y ella advierte: “Ahora que van a gobernar nos van a demostrar si es tan fácil” | Noticias de Madrid"
+        val body = "<h1>Vox pide a Ayuso que aplique la prioridad nacional y ella advierte: “Ahora que van a gobernar nos van a demostrar si es tan fácil”</h1><h2>Vox le insistirá</h2><p>Texto</p>"
+        assertEquals("<h2>Vox le insistirá</h2><p>Texto</p>", ArticleHtml.withoutRepeatedTitle(body, title))
+        assertEquals(title.substringBefore(" | "), ArticleHtml.titleWithoutSite(body, title))
+        // Several parts: cut as far as needed. No matching heading: the title stays.
+        assertEquals("Uno - dos", ArticleHtml.titleWithoutSite("<h1>Uno - dos</h1>", "Uno - dos | Sección | Diario"))
+        assertEquals("Otro | Diario", ArticleHtml.titleWithoutSite("<h1>Distinto</h1><p>x</p>", "Otro | Diario"))
+    }
+
+    @Test
     fun keepsOtherHeadings() {
         val body = "<h2>Una sección</h2><p>Texto</p>"
         assertEquals(body, ArticleHtml.withoutRepeatedTitle(body, "Otro título"))

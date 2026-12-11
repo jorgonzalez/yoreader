@@ -13,6 +13,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Tap a paragraph of an article or a cleaned-up page to read aloud from it; while
   listening, a tap jumps there.
 
+- Cleaned-up pages no longer show the headline twice when the page's title adds
+  the site or section after it ("… | Noticias de Madrid" on El País); the title
+  is shown without it.
+
 ## 0.16.0 - 2026-12-10
 
 - Read aloud says quoted words (between “ ”, « » or " ") in a slightly higher voice,

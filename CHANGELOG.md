@@ -10,6 +10,9 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer says the period (or comma) right after a quote out loud
   ("punto"): it is now read together with the quote.
 
+- Tap a paragraph of an article or a cleaned-up page to read aloud from it; while
+  listening, a tap jumps there.
+
 ## 0.16.0 - 2026-12-10
 
 - Read aloud says quoted words (between “ ”, « » or " ") in a slightly higher voice,

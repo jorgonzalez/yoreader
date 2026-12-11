@@ -63,6 +63,8 @@ fun WebPageScreen(
     onSetShowCleaned: (Boolean) -> Unit,
     onReadAloud: (LivePage) -> Unit,
     onOpenLink: (String) -> Unit,
+    /** A paragraph of the cleaned page was tapped: read aloud from it (0 is the title). */
+    onReadFrom: (Int) -> Unit = {},
     startAction: StartAction? = null,
     /** Whether there's a Nostr key, so Share also offers "Share on Nostr". */
     canShareOnNostr: Boolean = false,
@@ -177,7 +179,7 @@ fun WebPageScreen(
                 ArticleWebView(
                     html = html,
                     baseUrl = cleaned.url,
-                    onLinkClick = onOpenLink,
+                    onLinkClick = { url -> ArticleHtml.tappedParagraph(url)?.let(onReadFrom) ?: onOpenLink(url) },
                     reading = follow.reading,
                     follow = follow.following,
                     onUserScroll = follow.stop,

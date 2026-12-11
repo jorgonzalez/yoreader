@@ -120,7 +120,9 @@ class WebPageViewModel(
             }
             when (result) {
                 is CleanResult.Success -> {
-                    val title = result.title ?: pageTitle.value ?: Uri.parse(target).host ?: target
+                    // Without " | Section" when the article's own heading shows it's not the headline.
+                    val title = (result.title ?: pageTitle.value)?.let { ArticleHtml.titleWithoutSite(result.html, it) }
+                        ?: Uri.parse(target).host ?: target
                     val page = CleanedPage(
                         url = target,
                         title = title,

@@ -70,14 +70,43 @@ internal object ArticleHtml {
      * the title in our header, so an early heading with the same text is removed.
      * Only letters and digits are compared: the page's title often drops the
      * headline's quotes (“No es el camino” in the headline, No es el camino in the title).
+     * The title may also carry the site or section after a separator ("… | Noticias de
+     * Madrid"): the heading still counts as the same when it matches without that.
      */
     internal fun withoutRepeatedTitle(bodyHtml: String, title: String): String {
-        val wanted = comparable(title)
-        val match = HEADING.find(bodyHtml) ?: return bodyHtml
-        if (match.range.first > 3_000) return bodyHtml
-        val heading = comparable(match.groupValues[2])
-        return if (heading.isNotEmpty() && heading == wanted) bodyHtml.removeRange(match.range) else bodyHtml
+        val match = repeatedHeading(bodyHtml, title) ?: return bodyHtml
+        return bodyHtml.removeRange(match.range)
     }
+
+    /**
+     * [title] without the site or section a page adds after a separator ("… | Noticias
+     * de Madrid", "… - EL PAÍS"), when the article's own heading shows that part isn't
+     * the headline; otherwise [title] as it is.
+     */
+    fun titleWithoutSite(bodyHtml: String, title: String): String {
+        val match = repeatedHeading(bodyHtml, title) ?: return title
+        val heading = comparable(match.groupValues[2])
+        return titleCandidates(title).first { comparable(it) == heading }
+    }
+
+    /** The early heading of [bodyHtml] that repeats [title] (or [title] without its site). */
+    private fun repeatedHeading(bodyHtml: String, title: String): MatchResult? {
+        val match = HEADING.find(bodyHtml) ?: return null
+        if (match.range.first > 3_000) return null
+        val heading = comparable(match.groupValues[2])
+        if (heading.isEmpty()) return null
+        return match.takeIf { titleCandidates(title).any { comparable(it) == heading } }
+    }
+
+    /** [title], then [title] cut at each site separator from the end ("A | B | C", "A | B", "A"). */
+    private fun titleCandidates(title: String): List<String> =
+        generateSequence(title.trim()) { t ->
+            SITE_SEPARATOR.findAll(t).lastOrNull()?.let { t.substring(0, it.range.first).trim() }
+                ?.takeIf { it.isNotEmpty() }
+        }.toList()
+
+    /** " | ", " - ", " – ", " — ", " · " between a headline and a site or section name. */
+    private val SITE_SEPARATOR = Regex("\\s+[|·\\-–—]\\s+")
 
     private val NOT_LETTER_OR_DIGIT = Regex("[^\\p{L}\\p{N}]+")
 

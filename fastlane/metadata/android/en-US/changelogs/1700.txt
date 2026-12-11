@@ -1,0 +1,3 @@
+- Tap a paragraph to read aloud from it; while listening, a tap jumps there
+- Read aloud no longer says the period after a quote
+- Cleaned-up pages no longer show the headline twice when the title adds the site name

@@ -5,7 +5,7 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud
   ("punto"): it is now read together with the quote.

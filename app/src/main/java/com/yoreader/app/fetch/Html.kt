@@ -16,6 +16,9 @@ object Html {
     private val TAG = Regex("<[^>]*>")
     private val ENTITY = Regex("&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
     private val WHITESPACE = Regex("\\s+")
+
+    /** Blanks to fill in or lines drawn with underscores ("____"): never read aloud. */
+    private val UNDERSCORES = Regex("[_＿]{2,}")
     private val BLANK_LINE = Regex("\n[ \t]*\n\\s*")
 
     private val NAMED = mapOf(
@@ -96,7 +99,7 @@ object Html {
         var holder: Element? = null
 
         fun endParagraph() {
-            val text = WHITESPACE.replace(current, " ").trim()
+            val text = WHITESPACE.replace(UNDERSCORES.replace(current, " "), " ").trim()
             if (text.isNotEmpty()) {
                 val index = (firstIndex + paragraphs.size).toString()
                 holder?.let { h ->

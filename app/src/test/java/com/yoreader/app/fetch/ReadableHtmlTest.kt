@@ -67,4 +67,13 @@ class ReadableHtmlTest {
         assertEquals(listOf("Uno sigue"), r.paragraphs)
         assertTrue(Jsoup.parseBodyFragment(r.html).select("p").isEmpty())
     }
+
+    @Test
+    fun underscoreBlanksAreNotRead() {
+        val html = "<p>Yo ____ a la escuela.</p><p>__________</p><p>snake_case stays</p>"
+        val r = Html.readable(html)
+        assertEquals(listOf("Yo a la escuela.", "snake_case stays"), r.paragraphs)
+        // The page still shows them.
+        assertTrue(r.html.contains("____"))
+    }
 }

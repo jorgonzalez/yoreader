@@ -44,7 +44,7 @@ To check a download, compare it with the output of `shasum -a 256 yoreader-0.17.
 - **Read aloud.** Android `TextToSpeech` in Czech, Dutch, English, Finnish, French,
   German, Italian, Polish, Portuguese (Brazil and Portugal), Romanian, Slovak,
   Spanish, Swedish and Turkish (those with a voice on the phone, chosen in
-  Options), language detected per article, with a language switch and speed
+  Options), language detected per article, with a speed
   control; the paragraph being read is highlighted and kept in view, and the
   minutes left are shown; keeps reading with the screen off, with controls in the
   notification panel and on the lock screen.
@@ -82,7 +82,7 @@ Everything below works and is in version 0.17.0.
   cookie notices and consent dialogs. Sites that block apps are cleaned from an
   invisible browser view instead.
 - **Read aloud:** 15 languages (those with a voice on the phone, chosen in Options),
-  detected per article, with a language switch and a speed per language. The
+  detected per article, with a speed per language. The
   paragraph being read is highlighted and followed, and the minutes left are shown. Keeps reading with the screen
   off, with controls on the lock screen and headset, car and watch buttons. The app
   plays the speech itself as one continuous stream, so first words aren't cut.

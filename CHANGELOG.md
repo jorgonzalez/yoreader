@@ -10,6 +10,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.
 
+- Clean up drops login and sign-up windows. On Xataka their forms and error
+  messages ("Error: tu correo electrónico o tu contraseña no son correctos"…) ended
+  up at the end of the article.
+
 ## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud

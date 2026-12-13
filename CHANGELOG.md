@@ -29,6 +29,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - The language button (ES, EN…) is gone from the read-aloud bar: the language is
   detected for each article. Languages picked with it for a source are no longer used.
 
+- Links to plain "http://" addresses open again in the in-app browser: they're
+  opened as "https://" (Android blocks plain http). Menéame's "noticia original"
+  links (http://www.meneame.net/go?id=…) showed an empty page.
+
 ## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud

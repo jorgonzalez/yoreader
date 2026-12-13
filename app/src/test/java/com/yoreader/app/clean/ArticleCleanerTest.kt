@@ -280,4 +280,14 @@ class ArticleCleanerTest {
         assertFalse("Error:" in result.text)
         assertTrue("Párrafo número 6" in result.text)
     }
+
+    @Test
+    fun dropsComplianzCookieBanners() {
+        // menoslectivas.org (saved page without scripts and styles): a short page, and
+        // Readability took its Complianz cookie banner for the article.
+        val html = javaClass.getResource("/clean/menoslectivas.html")!!.readBytes()
+        val result = ArticleCleaner.extract(html, "https://menoslectivas.org/caja-de-resistencia-menos-lectivas/") as CleanResult.Success
+        assertFalse("almacenamiento" in result.text)
+        assertTrue("Gastos de logística" in result.text)
+    }
 }

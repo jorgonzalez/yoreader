@@ -10,6 +10,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.
 
+- Clean up drops Complianz cookie banners (a common WordPress plugin) and other
+  "cookie banner" / "cookie notice" boxes. On short pages, such as menoslectivas.org's
+  "Caja de resistencia", the banner was kept instead of the page's text.
+
 ## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud

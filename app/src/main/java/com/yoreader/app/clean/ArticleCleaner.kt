@@ -168,14 +168,18 @@ class ArticleCleaner(private val client: OkHttpClient) {
             "#CybotCookiebotDialog, #CookiebotWidget, " + // Cookiebot
                 "#onetrust-consent-sdk, #didomi-host, #usercentrics-root, " +
                 ".qc-cmp2-container, .fc-consent-root, #iubenda-cs-banner, " + // Quantcast, Google Funding Choices
-                "[id^=sp_message_container], #cmpbox, #cmpbox2" // Sourcepoint, consentmanager.net
+                "[id^=sp_message_container], #cmpbox, #cmpbox2, " + // Sourcepoint, consentmanager.net
+                "#cmplz-cookiebanner-container, .cmplz-cookiebanner, #cmplz-manage-consent" // Complianz (WordPress)
 
         /**
          * Sites' own consent walls ("pay or accept cookies", e.g. adslzone.net's
-         * #gaz-gdpr-modal): any element whose id or class mentions gdpr or consent.
+         * #gaz-gdpr-modal): any element whose id or class mentions gdpr or consent, or is
+         * a cookie banner or notice.
          * One holding an <article> is kept, so a page never loses its article this way.
          */
-        private const val CONSENT_NAMED = "[id*=gdpr], [class*=gdpr], [id*=consent], [class*=consent]"
+        private const val CONSENT_NAMED = "[id*=gdpr], [class*=gdpr], [id*=consent], [class*=consent], " +
+            "[id*=cookiebanner], [class*=cookiebanner], [id*=cookie-banner], [class*=cookie-banner], " +
+            "[id*=cookie-notice], [class*=cookie-notice]"
 
         private fun removeConsentDialogs(document: Document) {
             document.select(CONSENT_DIALOGS).remove()

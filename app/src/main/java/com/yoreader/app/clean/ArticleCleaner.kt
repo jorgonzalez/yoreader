@@ -198,6 +198,24 @@ class ArticleCleaner(private val client: OkHttpClient) {
         /** Ad boxes have little text; anything longer is kept, so an article is never lost. */
         private const val AD_MAX_CHARS = 200
 
+        /**
+         * A class or id that names a login or sign-up window ("a-modal-wrapper",
+         * "login-modal", "register-modal", "signup"). Xataka has one with its forms and
+         * hidden error messages ("Error: tu correo electrónico o tu contraseña no son
+         * correctos"…); in the page as the browser has it, they ended up in the article.
+         */
+        private val MODAL_NAME = Regex("(?i)(?:^|[-_])(?:modal|login|signin|signup|register)(?:$|[-_\\d])")
+        /** Such windows hold whole forms (Xataka's: about 1,400 characters), never an article. */
+        private const val MODAL_MAX_CHARS = 2_000
+
+        private fun removeModals(document: Document) {
+            for (e in document.select("[class], [id]")) {
+                if (e.tagName() == "body" || e.parent() == null) continue
+                val named = e.classNames().any { MODAL_NAME.containsMatchIn(it) } || MODAL_NAME.containsMatchIn(e.id())
+                if (named && e.text().length < MODAL_MAX_CHARS && e.selectFirst("article") == null) e.remove()
+            }
+        }
+
         private fun removeAdBoxes(document: Document) {
             for (e in document.select("[class], [id]")) {
                 val named = e.classNames().any { AD_NAME.containsMatchIn(it) } || AD_NAME.containsMatchIn(e.id())
@@ -211,6 +229,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 if (isBrowserCheck(document)) return CleanResult.Failure(BROWSERS_ONLY, blocked = true)
                 removeConsentDialogs(document)
                 removeAdBoxes(document)
+                removeModals(document)
                 keepLongShareElements(document)
                 unwrapPageForms(document)
                 val article = Readability4JExtended(url, document).parse()

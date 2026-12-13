@@ -10,6 +10,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.
 
+- Laptop page: an article no longer shows its headline twice (the title above it and
+  the same headline as the article's first heading), as on the phone, also when the
+  title adds the site or section ("… | Noticias de Madrid").
+
 ## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud

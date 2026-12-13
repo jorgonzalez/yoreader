@@ -22,6 +22,10 @@ every build records its commit id; both show at the bottom of the side menu.
   "cookie banner" / "cookie notice" boxes. On short pages, such as menoslectivas.org's
   "Caja de resistencia", the banner was kept instead of the page's text.
 
+- Laptop page: an article no longer shows its headline twice (the title above it and
+  the same headline as the article's first heading), as on the phone, also when the
+  title adds the site or section ("… | Noticias de Madrid").
+
 ## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud

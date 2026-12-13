@@ -102,7 +102,7 @@ Everything below works and is in version 0.17.0.
   key and relays, and About.
 - **Desktop page:** read and save on a computer, synced through a file in Google
   Drive, with no server: see [Desktop page](#desktop-page).
-- **Tests:** 144 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
+- **Tests:** 145 unit tests (`./gradlew :app:testDebugUnitTest`) and 16 for the
   desktop page (`node --test web/test/`).
 
 ## Desktop page

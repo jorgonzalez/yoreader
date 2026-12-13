@@ -245,6 +245,23 @@ class ArticleCleanerTest {
     }
 
     @Test
+    fun dropsAudioPlayersButKeepsTheArticle() {
+        // cadenaser.com: each audio player left its timer and a hidden "copied" message.
+        val player = "<div id=\"player-1795173887905\" class=\"c-player-audio \"><button class=\"bt-play\"></button>" +
+            "<div class=\"c-copiado\"><p>El código iframe se ha copiado en el portapapeles</p></div>" +
+            "<div class=\"d-audio\"><p class=\"tit\">Antonio Morano &quot;una resonancia magnética a tiempo me hubiera salvado la vida&quot;</p>" +
+            "<div class=\"c-times\"><span class=\"t-progreso\">00:00:00</span><span class=\"t-total-audio\">00:34</span></div></div>" +
+            "<div class=\"c-opciones c-comun\"><button>Copiar</button><a href=\"/a.mp3\">Descargar</a><button>Compartir</button><button>Cerrar</button></div>" +
+            "<div class=\"c-opciones c-share\"><button>Facebook</button><button>Twitter</button><button>Linkedin</button><button>WhatsApp</button>" +
+            "<button>Copiar enlace</button><button>Copiar código iframe para insertar el audio</button><button>Cerrar</button></div></div>"
+        val withPlayer = page.replace("<figure>", "$player<figure>")
+        val result = ArticleCleaner.extract(withPlayer.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("iframe" in result.text)
+        assertFalse("00:34" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
+    @Test
     fun dropsLoginWindowsButKeepsTheArticle() {
         // xataka.com: the login / sign-up window and its hidden errors ended up in the article.
         val modal = "<div class=\"a-modal-wrapper js-a-modal-wrapper js-overlay\" id=\"js-loggedin\">" +

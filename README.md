@@ -79,7 +79,7 @@ Everything below works and is in version 0.17.0.
   app, **Share → yoreader → Clean up / Read aloud** opens a page there, in the
   yoreader that is already open.
 - **Clean up:** keeps just the article (Readability4J + jsoup), dropping menus,
-  cookie notices, consent dialogs and login windows. Sites that block apps are cleaned from an
+  cookie notices, consent dialogs, small ad boxes, audio/video players and login windows. Sites that block apps are cleaned from an
   invisible browser view instead.
 - **Read aloud:** 15 languages (those with a voice on the phone, chosen in Options),
   detected per article, with a language switch and a speed per language. The

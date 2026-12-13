@@ -10,6 +10,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.
 
+- Clean up drops audio and video players. On Cadena SER each one left a timer
+  ("00:00:0000:15") and "El código iframe se ha copiado en el portapapeles" in the
+  article, again and again.
+
 - Clean up drops login and sign-up windows. On Xataka their forms and error
   messages ("Error: tu correo electrónico o tu contraseña no son correctos"…) ended
   up at the end of the article.

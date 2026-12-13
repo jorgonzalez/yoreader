@@ -64,4 +64,17 @@ class ArticleHtmlTest {
         // Every built page listens for those taps.
         assert(ArticleHtml.sample().contains("'${ArticleHtml.TAP_SCHEME}:' + n"))
     }
+
+    @Test
+    fun headlineLinksToTheOriginalPage() {
+        val a = com.yoreader.app.data.Article(
+            feedId = 1, guid = "g", title = "Un titular", link = "https://example.es/a?x=1&y=\"2\"",
+            contentHtml = "<p>Texto</p>",
+        )
+        val html = ArticleHtml.build(a, "Feed", cleaned = false)
+        assert(html.contains("<a class=\"yr-title\" href=\"https://example.es/a?x=1&amp;y=&quot;2&quot;\">Un titular</a>"))
+        // No link: a plain headline.
+        val plain = ArticleHtml.build(a.copy(link = ""), "Feed", cleaned = false)
+        assert(!plain.contains("yr-title\""))
+    }
 }

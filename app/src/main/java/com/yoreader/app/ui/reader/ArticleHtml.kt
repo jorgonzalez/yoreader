@@ -42,6 +42,7 @@ internal object ArticleHtml {
         val meta = listOfNotNull(feedTitle, date, if (cleaned) "Cleaned up" else null)
         return page(
             title = article.title,
+            titleLink = article.link.takeIf { it.isNotBlank() },
             meta = meta,
             body = body
                 ?: "<p class=\"empty\">This feed only includes the title. Use \"Clean up\" to fetch the full article.</p>",
@@ -115,8 +116,20 @@ internal object ArticleHtml {
         SearchText.normalize(Html.toPlainText(html)).replace(NOT_LETTER_OR_DIGIT, "")
 
     /** [body]: already prepared by [readable] (or our own placeholder). */
-    private fun page(title: String, meta: List<String>, body: String, language: String?): String {
+    /**
+     * [titleLink]: the article's own page. The headline then links to it (opened in the
+     * app, like any link in the article), with a small ↗ after it.
+     */
+    private fun page(
+        title: String,
+        meta: List<String>,
+        body: String,
+        language: String?,
+        titleLink: String? = null,
+    ): String {
         val metaLine = meta.joinToString(" · ") { Html.escape(it) }
+        val headline = titleLink?.let { "<a class=\"yr-title\" href=\"${Html.escape(it)}\">${Html.escape(title)}</a>" }
+            ?: Html.escape(title)
         val lang = language?.let { " lang=\"${Html.escape(it)}\"" }.orEmpty()
 
         return """
@@ -131,7 +144,7 @@ internal object ArticleHtml {
             <body>
             <header>
               <p class="meta">$metaLine</p>
-              <h1 ${Html.PARAGRAPH_ATTR}="0">${Html.escape(title)}</h1>
+              <h1 ${Html.PARAGRAPH_ATTR}="0">$headline</h1>
             </header>
             <article>
             $body
@@ -153,6 +166,8 @@ internal object ArticleHtml {
         }
         article * { color: inherit !important; background-color: transparent !important; }
         a, article a { color: #7CB7FF !important; }
+        h1 a.yr-title { text-decoration: none; }
+        h1 a.yr-title::after { content: " ↗"; color: #7CB7FF; font-weight: normal; font-size: 0.8em; }
         .meta { color: #9AA0AB; font-size: calc(14px * var(--yr-zoom, 1)); margin: 8px 0 4px; }
         /* The headline grows half as much as the text, so large sizes don't fill the screen with it. */
         h1 { font-size: calc(26px * (0.5 + var(--yr-zoom, 1) / 2)); line-height: 1.25; margin: 0 0 20px; }

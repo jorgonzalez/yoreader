@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Subject
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Bookmark
@@ -49,9 +48,9 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * One article. Top bar: read aloud, clean up (fetch the page and keep only the article),
- * save for later, share (title and link, to any app; or on Nostr), and a menu with mark unread,
- * open the original page (in the app), open in browser and version switching. Links
- * in the text also open in the app. While the article is read aloud, the paragraph
+ * save for later, share (title and link, to any app; or on Nostr), mark unread, open in
+ * browser, and a menu for version switching. The headline is a link to the original page
+ * (opened in the app); links in the text also open in the app. While the article is read aloud, the paragraph
  * being read is highlighted and kept in view (until you scroll; Follow brings it back).
  * Tapping a paragraph reads aloud from it (or jumps there while reading).
  */
@@ -182,11 +181,8 @@ fun ReaderScreen(
                         }
                     }
 
+                    // The original page inside the app: tap the headline (a link, see ArticleHtml).
                     if (link != null) {
-                        // The original web page inside the app (links work there too).
-                        IconButton(onClick = { onOpenLink(link) }) {
-                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open original page")
-                        }
                         IconButton(onClick = { openExternal(context, link) }) {
                             Icon(Icons.Default.Public, contentDescription = "Open in browser")
                         }

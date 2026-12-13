@@ -1,0 +1,6 @@
+- The headline is a link to the original page; the top bar has one button less
+- The language button is gone from the read-aloud bar
+- http links open as https in the in-app browser (Menéame)
+- Clean up drops audio/video players, login windows and cookie banners
+- Read aloud skips lines of underscores ("____")
+- Laptop page: no repeated headline

@@ -10,6 +10,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.
 
+- Clean up drops audio and video players. On Cadena SER each one left a timer
+  ("00:00:0000:15") and "El código iframe se ha copiado en el portapapeles" in the
+  article, again and again.
+
 ## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud

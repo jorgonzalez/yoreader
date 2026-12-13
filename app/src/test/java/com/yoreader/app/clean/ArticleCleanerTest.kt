@@ -260,4 +260,24 @@ class ArticleCleanerTest {
         assertFalse("00:34" in result.text)
         assertTrue("Párrafo número 6" in result.text)
     }
+
+    @Test
+    fun dropsLoginWindowsButKeepsTheArticle() {
+        // xataka.com: the login / sign-up window and its hidden errors ended up in the article.
+        val modal = "<div class=\"a-modal-wrapper js-a-modal-wrapper js-overlay\" id=\"js-loggedin\">" +
+            "<section class=\"o-usernav-section login-modal js-user-login\" id=\"nav-login\"><div class=\"a-modal\">" +
+            "<header class=\"a-modal__header\"><button>Cerrar</button><div class=\"a-modal__title\">Entra en Xataka</div></header>" +
+            "<div class=\"a-modal__content\"><p class=\"wsl_error hide\">Error: tu correo electrónico o tu contraseña no son correctos</p>" +
+            "<p class=\"wsl_error hide\">Algo ha fallado. Recarga la página e inténtalo de nuevo.</p>" +
+            "<form><label>Correo electrónico</label><input type=\"email\"><label>Contraseña</label><input type=\"password\">" +
+            "<button>Iniciar sesión</button></form></div></div></section>" +
+            "<section class=\"o-usernav-section register-modal\" id=\"nav-register\"><div class=\"a-modal\">" +
+            "<p class=\"wsl_error hide\">Error: ya existe una cuenta con esa misma dirección de correo</p>" +
+            "<p class=\"wsl_error hide\">Error: el correo electrónico no tiene el formato válido</p></div></section></div>"
+        val withModal = page.replace("</article>", "$modal</article>")
+        val result = ArticleCleaner.extract(withModal.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("contraseña" in result.text)
+        assertFalse("Error:" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
 }

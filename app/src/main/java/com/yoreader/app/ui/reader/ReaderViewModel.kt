@@ -174,7 +174,6 @@ class ReaderViewModel(
             ?: a.language
         speaker.play(
             a.id, a.title, paragraphs, language,
-            sourceKey = "feed:${a.feedId}",
             contentKey = if (useCleaned) CONTENT_CLEANED else CONTENT_FEED,
             fromParagraph = fromParagraph,
         )

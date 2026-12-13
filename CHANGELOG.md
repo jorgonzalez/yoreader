@@ -5,7 +5,7 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.18.0 - 2026-12-13
 
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.

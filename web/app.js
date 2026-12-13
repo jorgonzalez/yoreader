@@ -512,7 +512,8 @@
   function articlePage(a, feedTitle) {
     var meta = [feedTitle, a.published ? new Date(a.published).toLocaleString() : null]
       .filter(Boolean).map(escapeHtml).join(' · ');
-    var body = a.html ||
+    // The title is shown above the article: drop a heading that only repeats it.
+    var body = (a.html && S.withoutRepeatedTitle(a.html, a.title)) ||
       '<p class="empty">The text of read articles stays on the phone. Use “Open original” to read it on its site.</p>';
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">' +
       '<style>' + READER_CSS + '</style></head><body><main>' +

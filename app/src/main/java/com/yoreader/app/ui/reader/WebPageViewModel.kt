@@ -184,7 +184,6 @@ class WebPageViewModel(
             paragraphs = ArticleHtml.readable(page.html, page.title).paragraphs,
             language = page.language,
             pageUrl = page.url,
-            sourceKey = "site:${page.host}",
             fromParagraph = fromParagraph,
         )
     }

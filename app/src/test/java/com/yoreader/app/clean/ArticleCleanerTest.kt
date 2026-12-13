@@ -243,4 +243,51 @@ class ArticleCleanerTest {
         val kept = ArticleCleaner.extract(named.toByteArray(), "https://example.es/noticia") as CleanResult.Success
         assertTrue("Párrafo número 1" in kept.text)
     }
+
+    @Test
+    fun dropsAudioPlayersButKeepsTheArticle() {
+        // cadenaser.com: each audio player left its timer and a hidden "copied" message.
+        val player = "<div id=\"player-1795173887905\" class=\"c-player-audio \"><button class=\"bt-play\"></button>" +
+            "<div class=\"c-copiado\"><p>El código iframe se ha copiado en el portapapeles</p></div>" +
+            "<div class=\"d-audio\"><p class=\"tit\">Antonio Morano &quot;una resonancia magnética a tiempo me hubiera salvado la vida&quot;</p>" +
+            "<div class=\"c-times\"><span class=\"t-progreso\">00:00:00</span><span class=\"t-total-audio\">00:34</span></div></div>" +
+            "<div class=\"c-opciones c-comun\"><button>Copiar</button><a href=\"/a.mp3\">Descargar</a><button>Compartir</button><button>Cerrar</button></div>" +
+            "<div class=\"c-opciones c-share\"><button>Facebook</button><button>Twitter</button><button>Linkedin</button><button>WhatsApp</button>" +
+            "<button>Copiar enlace</button><button>Copiar código iframe para insertar el audio</button><button>Cerrar</button></div></div>"
+        val withPlayer = page.replace("<figure>", "$player<figure>")
+        val result = ArticleCleaner.extract(withPlayer.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("iframe" in result.text)
+        assertFalse("00:34" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
+    @Test
+    fun dropsLoginWindowsButKeepsTheArticle() {
+        // xataka.com: the login / sign-up window and its hidden errors ended up in the article.
+        val modal = "<div class=\"a-modal-wrapper js-a-modal-wrapper js-overlay\" id=\"js-loggedin\">" +
+            "<section class=\"o-usernav-section login-modal js-user-login\" id=\"nav-login\"><div class=\"a-modal\">" +
+            "<header class=\"a-modal__header\"><button>Cerrar</button><div class=\"a-modal__title\">Entra en Xataka</div></header>" +
+            "<div class=\"a-modal__content\"><p class=\"wsl_error hide\">Error: tu correo electrónico o tu contraseña no son correctos</p>" +
+            "<p class=\"wsl_error hide\">Algo ha fallado. Recarga la página e inténtalo de nuevo.</p>" +
+            "<form><label>Correo electrónico</label><input type=\"email\"><label>Contraseña</label><input type=\"password\">" +
+            "<button>Iniciar sesión</button></form></div></div></section>" +
+            "<section class=\"o-usernav-section register-modal\" id=\"nav-register\"><div class=\"a-modal\">" +
+            "<p class=\"wsl_error hide\">Error: ya existe una cuenta con esa misma dirección de correo</p>" +
+            "<p class=\"wsl_error hide\">Error: el correo electrónico no tiene el formato válido</p></div></section></div>"
+        val withModal = page.replace("</article>", "$modal</article>")
+        val result = ArticleCleaner.extract(withModal.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("contraseña" in result.text)
+        assertFalse("Error:" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
+    @Test
+    fun dropsComplianzCookieBanners() {
+        // menoslectivas.org (saved page without scripts and styles): a short page, and
+        // Readability took its Complianz cookie banner for the article.
+        val html = javaClass.getResource("/clean/menoslectivas.html")!!.readBytes()
+        val result = ArticleCleaner.extract(html, "https://menoslectivas.org/caja-de-resistencia-menos-lectivas/") as CleanResult.Success
+        assertFalse("almacenamiento" in result.text)
+        assertTrue("Gastos de logística" in result.text)
+    }
 }

@@ -192,3 +192,33 @@ test('a Nostr public key is a source address, like on the phone', () => {
   const pending = S.addFeed([], S.normalizeUrl(npub), [], 1);
   assert.equal(pending[0].url, 'nostr:' + npub);
 });
+
+test('drops an early heading that repeats the title, as the app does', () => {
+  // Same quotes or not, accents and entities folded.
+  assert.equal(
+    S.withoutRepeatedTitle('<h1 class="x">El PSOE lleva a Hacienda los 242.000 euros de &quot;Okdiario&quot;</h1><p>Texto</p>',
+      'El PSOE lleva a Hacienda los 242.000 euros de "Okdiario"'),
+    '<p>Texto</p>');
+  assert.equal(
+    S.withoutRepeatedTitle('<p><img src="/ad.png"></p><h1>Ganaderos critican: “No es el camino”</h1><p>Texto</p>',
+      'Ganaderos critican: No es el camino'),
+    '<p><img src="/ad.png"></p><p>Texto</p>');
+  assert.equal(S.withoutRepeatedTitle('<h2>Medio Ambiente</h2><p>x</p>', 'Medio ambiente'), '<p>x</p>');
+  assert.equal(S.withoutRepeatedTitle('<h2>Medio &aacute;mbito</h2><p>x</p>', 'Medio ámbito'), '<p>x</p>');
+});
+
+test('the title may carry the site after a separator', () => {
+  const title = 'Vox pide a Ayuso que aplique la prioridad nacional | Noticias de Madrid';
+  assert.equal(
+    S.withoutRepeatedTitle('<h1>Vox pide a Ayuso que aplique la prioridad nacional</h1><h2>Vox le insistirá</h2>', title),
+    '<h2>Vox le insistirá</h2>');
+  assert.equal(S.withoutRepeatedTitle('<h1>Uno - dos</h1><p>x</p>', 'Uno - dos | Sección | Diario'), '<p>x</p>');
+});
+
+test('keeps other headings and late ones', () => {
+  const other = '<h2>Una sección</h2><p>Texto</p>';
+  assert.equal(S.withoutRepeatedTitle(other, 'Otro título'), other);
+  const late = '<p>' + 'x'.repeat(3100) + '</p><h2>Titular</h2>';
+  assert.equal(S.withoutRepeatedTitle(late, 'Titular'), late);
+  assert.equal(S.withoutRepeatedTitle('<p>Sin títulos</p>', ''), '<p>Sin títulos</p>');
+});

@@ -10,6 +10,25 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.
 
+- Clean up drops audio and video players. On Cadena SER each one left a timer
+  ("00:00:0000:15") and "El código iframe se ha copiado en el portapapeles" in the
+  article, again and again.
+
+- Clean up drops login and sign-up windows. On Xataka their forms and error
+  messages ("Error: tu correo electrónico o tu contraseña no son correctos"…) ended
+  up at the end of the article.
+
+- Clean up drops Complianz cookie banners (a common WordPress plugin) and other
+  "cookie banner" / "cookie notice" boxes. On short pages, such as menoslectivas.org's
+  "Caja de resistencia", the banner was kept instead of the page's text.
+
+- Laptop page: an article no longer shows its headline twice (the title above it and
+  the same headline as the article's first heading), as on the phone, also when the
+  title adds the site or section ("… | Noticias de Madrid").
+
+- The language button (ES, EN…) is gone from the read-aloud bar: the language is
+  detected for each article. Languages picked with it for a source are no longer used.
+
 - Links to plain "http://" addresses open again in the in-app browser: they're
   opened as "https://" (Android blocks plain http). Menéame's "noticia original"
   links (http://www.meneame.net/go?id=…) showed an empty page.

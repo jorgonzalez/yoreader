@@ -10,6 +10,9 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud no longer reads out blanks and lines drawn with underscores
   ("____"). They still show on the page.
 
+- Reader: the headline is a link (blue, with ↗) to the original page, opened in the
+  app. It replaces the "Open original page" button, so the top bar has one button less.
+
 ## 0.17.0 - 2026-12-11
 
 - Read aloud no longer says the period (or comma) right after a quote out loud

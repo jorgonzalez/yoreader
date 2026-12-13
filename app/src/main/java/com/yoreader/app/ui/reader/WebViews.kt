@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yoreader.app.data.FeedUrl
 import com.yoreader.app.YoReaderApp
 import com.yoreader.app.clean.LoadedPage
 import com.yoreader.app.clean.loadedPage
@@ -264,7 +265,12 @@ internal fun LiveWebView(
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             val scheme = request.url.scheme
-                            if (scheme == "http" || scheme == "https") return false // stay in the view
+                            if (scheme == "http") {
+                                // Plain http is blocked on Android: ask for the https page instead.
+                                view.loadUrl(FeedUrl.secure(request.url.toString()))
+                                return true
+                            }
+                            if (scheme == "https") return false // stay in the view
                             openExternal(view.context, request.url.toString()) // mailto:, tel:, apps
                             return true
                         }

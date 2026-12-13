@@ -298,6 +298,63 @@
     return out;
   }
 
+  // --- Article text ------------------------------------------------------------------
+
+  /** The first h1-h3 of an article: (level, inner HTML). */
+  var HEADING = /<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1\s*>/i;
+  /** " | ", " - ", " – ", " — ", " · " between a headline and a site or section name. */
+  var SITE_SEPARATOR = /\s+[|·\-–—]\s+/g;
+  var ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+  /** [html]'s text: tags dropped, entities decoded (accented ones as their letter). */
+  function plainText(html) {
+    return html.replace(/<[^>]*>/g, ' ').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, function (m, e) {
+      if (e[0] === '#') {
+        var code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return isNaN(code) ? ' ' : String.fromCodePoint(code);
+      }
+      var accented = /^([a-z])(acute|grave|uml|circ|tilde|cedil|ring)$/i.exec(e);
+      if (accented) return accented[1];
+      return ENTITIES[e.toLowerCase()] || ' ';
+    });
+  }
+
+  /** Only the letters and digits of [text], without accents or capitals. */
+  function comparable(text) {
+    return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  }
+
+  /** [title], then [title] cut at each site separator from the end ("A | B | C", "A | B", "A"). */
+  function titleCandidates(title) {
+    var out = [];
+    var t = title.trim();
+    while (t) {
+      out.push(t);
+      var last = null;
+      var m;
+      SITE_SEPARATOR.lastIndex = 0;
+      while ((m = SITE_SEPARATOR.exec(t))) last = m;
+      if (!last) break;
+      t = t.slice(0, last.index).trim();
+    }
+    return out;
+  }
+
+  /**
+   * [html] without an early heading that repeats [title], which the page already shows
+   * above the article (the app's ArticleHtml.withoutRepeatedTitle). Only letters and
+   * digits are compared (titles often drop the headline's quotes), and the title may
+   * carry the site or section after a separator ("… | Noticias de Madrid").
+   */
+  function withoutRepeatedTitle(html, title) {
+    var m = HEADING.exec(html);
+    if (!m || m.index > 3000) return html;
+    var heading = comparable(plainText(m[2]));
+    if (!heading) return html;
+    var repeats = titleCandidates(title || '').some(function (c) { return comparable(c) === heading; });
+    return repeats ? html.slice(0, m.index) + html.slice(m.index + m[0].length) : html;
+  }
+
   var api = {
     FORMAT: FORMAT,
     VERSION: VERSION,
@@ -319,6 +376,7 @@
     removeFeed: removeFeed,
     requestFor: requestFor,
     pruneFeeds: pruneFeeds,
+    withoutRepeatedTitle: withoutRepeatedTitle,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YoSync = api;

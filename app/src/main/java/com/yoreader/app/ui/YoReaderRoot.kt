@@ -109,13 +109,10 @@ fun YoReaderRoot(
     val speaker = remember(context) { (context.applicationContext as YoReaderApp).speaker }
     val speech by speaker.state.collectAsStateWithLifecycle()
     val speechRate by speaker.rate.collectAsStateWithLifecycle()
-    // Languages to switch between while reading: turned on in Options, with a voice.
+    // Read-aloud languages turned on in Options, and the phone's voices (Options screen).
     val appSettings = remember(context) { (context.applicationContext as YoReaderApp).settings }
     val ttsLanguages by appSettings.ttsLanguages.collectAsStateWithLifecycle()
     val voices by speaker.voices.collectAsStateWithLifecycle()
-    val readingLanguages = remember(ttsLanguages, voices) {
-        speaker.readingLanguages().mapNotNull { TtsLanguages.byId(it) }
-    }
     val snackbar = remember { SnackbarHostState() }
     // Read-aloud errors (e.g. no voice for the language) can happen on any screen.
     // Android 13+: the read-aloud controls (notification, lock screen) need permission
@@ -188,8 +185,6 @@ fun YoReaderRoot(
                         rate = speechRate,
                         onSlower = speaker::slower,
                         onFaster = speaker::faster,
-                        languages = readingLanguages,
-                        onSetLanguage = speaker::setLanguage,
                         onOpen = {
                             val page = speech.pageUrl
                             val route = if (page != null) webRoute(page) else speech.articleId?.let { "article/$it" }

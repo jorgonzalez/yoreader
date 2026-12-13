@@ -145,8 +145,6 @@ class ArticleSpeaker(
      * instead of from the start of the chunk. Stays 0 on engines that don't report it.
      */
     @Volatile private var spokenOffset = 0
-    /** Identifies where the text comes from ("feed:12", "site:elplural.com"), for language choices. */
-    private var sourceKey: String? = null
     /** Where to continue after a pause: chunk offset of the interrupted sentence/word. */
     private var resumeOffset = 0
     private var locale: Locale = Locale.getDefault()
@@ -166,7 +164,6 @@ class ArticleSpeaker(
         paragraphs: List<String>,
         language: String?,
         pageUrl: String? = null,
-        sourceKey: String? = null,
         contentKey: String? = null,
         fromParagraph: Int = 0,
     ) {
@@ -190,13 +187,10 @@ class ArticleSpeaker(
         charsAfter = IntArray(text.size).also { after ->
             for (i in text.size - 2 downTo 0) after[i] = after[i + 1] + text[i + 1].length
         }
-        this.sourceKey = sourceKey
-        // A language the user picked for this source wins over detection; then the
-        // detected one, the phone's own language, and else the first one turned on.
+        // The detected language, the phone's own, and else the first one turned on.
         val choices = readingLanguages()
         val sample = all.joinToString("\n").take(20_000)
-        val lang = sourceKey?.let { prefs.getString(KEY_LANG_PREFIX + it, null) }?.takeIf { it in choices }
-            ?: TtsLanguages.voiceFor(language, choices, sample)
+        val lang = TtsLanguages.voiceFor(language, choices, sample)
             ?: TtsLanguages.voiceFor(Locale.getDefault().language, choices, sample)
             ?: choices.firstOrNull { it == "en" }
             ?: choices.first()
@@ -274,30 +268,6 @@ class ArticleSpeaker(
             session++
             halt()
             speakFrom(s.position, offset)
-        }
-    }
-
-    /**
-     * Reads on in language [lang] (a voice id) at its own speed, from the current
-     * sentence, and remembers the choice for this source (feed or website).
-     */
-    fun setLanguage(lang: String) {
-        val s = _state.value
-        if (!s.isActive || lang == s.language || TtsLanguages.byId(lang) == null) return
-        sourceKey?.let { prefs.edit().putString(KEY_LANG_PREFIX + it, lang).apply() }
-        locale = localeFor(lang)
-        _rate.value = rateFor(lang)
-        _state.update { it.copy(language = lang) }
-        retime()
-        when (s.status) {
-            Status.SPEAKING -> if (engineReady) {
-                val offset = currentResumePoint(s.position)
-                session++
-                halt()
-                speakFrom(s.position, offset)
-            }
-            // Paused or starting: the new locale applies when speech (re)starts.
-            Status.PAUSED, Status.PREPARING, Status.IDLE -> Unit
         }
     }
 
@@ -529,7 +499,6 @@ class ArticleSpeaker(
         const val TAG = "ArticleSpeaker"
         const val PREFS = "speech"
         const val KEY_RATE = "rate"
-        const val KEY_LANG_PREFIX = "lang:"
         /** How long the engine is kept after reading stops, for a quick resume. */
         const val RELEASE_AFTER_MS = 60_000L
         /** Characters in the first piece made into audio after a (re)start, and in the others. */

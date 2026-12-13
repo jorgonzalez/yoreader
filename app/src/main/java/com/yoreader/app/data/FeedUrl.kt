@@ -31,6 +31,15 @@ object FeedUrl {
         return s
     }
 
+    /**
+     * [url] with "http://" turned into "https://". Android doesn't let the app load
+     * plain http (so it never even reaches a site's own redirect to https), and feeds
+     * still hand out http links: Menéame's "noticia original" goes through
+     * http://www.meneame.net/go?id=…. Other addresses are returned as they are.
+     */
+    fun secure(url: String): String =
+        if (url.startsWith("http://", ignoreCase = true)) "https://" + url.substring(7) else url
+
     /** Key for duplicate detection: case-insensitive, ignoring a trailing slash. */
     fun key(url: String): String = url.lowercase().trimEnd('/')
 

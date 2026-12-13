@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.yoreader.app.data.FeedUrl
 import com.yoreader.app.YoReaderApp
 import com.yoreader.app.clean.CleanResult
 import com.yoreader.app.nostr.publishLinkOnNostr
@@ -39,8 +40,8 @@ class WebPageViewModel(
     private val app = application as YoReaderApp
     private val speaker = app.speaker
 
-    /** The page being shown; follows links tapped inside the live page. */
-    val url = MutableStateFlow(savedState.get<String>(ARG_URL).orEmpty())
+    /** The page being shown (https, see [FeedUrl.secure]); follows links tapped inside the live page. */
+    val url = MutableStateFlow(FeedUrl.secure(savedState.get<String>(ARG_URL).orEmpty()))
     val pageTitle = MutableStateFlow<String?>(null)
 
     val cleaned = MutableStateFlow<CleanedPage?>(null)

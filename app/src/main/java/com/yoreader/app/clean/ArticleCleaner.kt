@@ -9,6 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -198,12 +199,30 @@ class ArticleCleaner(private val client: OkHttpClient) {
         /** Ad boxes have little text; anything longer is kept, so an article is never lost. */
         private const val AD_MAX_CHARS = 200
 
+        /**
+         * A class or id that names an audio or video player ("c-player-audio",
+         * "video-player", "reproductor"). On cadenaser.com each player left its timer
+         * ("00:00:0000:15"), its title and a hidden "El código iframe se ha copiado en
+         * el portapapeles" message in the text.
+         */
+        private val PLAYER_NAME = Regex("(?i)(?:^|[-_])(?:player|reproductor)(?:$|[-_\\d])")
+        /** Players carry a title, times and buttons: a bit more text than an ad, never an article. */
+        private const val PLAYER_MAX_CHARS = 500
+
         private fun removeAdBoxes(document: Document) {
             for (e in document.select("[class], [id]")) {
-                val named = e.classNames().any { AD_NAME.containsMatchIn(it) } || AD_NAME.containsMatchIn(e.id())
-                if (named && e.text().length < AD_MAX_CHARS && e.tagName() != "body") e.remove()
+                if (e.tagName() == "body") continue
+                val max = when {
+                    named(e, AD_NAME) -> AD_MAX_CHARS
+                    named(e, PLAYER_NAME) -> PLAYER_MAX_CHARS
+                    else -> continue
+                }
+                if (e.text().length < max) e.remove()
             }
         }
+
+        private fun named(e: Element, name: Regex): Boolean =
+            e.classNames().any { name.containsMatchIn(it) } || name.containsMatchIn(e.id())
 
         private inline fun extract(url: String, parse: () -> Document): CleanResult {
             return try {

@@ -243,6 +243,57 @@ class ArticleCleaner(private val client: OkHttpClient) {
             }
         }
 
+        /**
+         * The heading of a "related articles" box inside the article ("Más información",
+         * "Te puede interesar", "Lee también"…). Cadena SER puts one (section.c-sum) between
+         * paragraphs, and Readability kept it as part of the text.
+         */
+        private val RELATED_HEADING = Regex(
+            "^(?:más información|te puede interesar|también te puede interesar|lee también|lea también|" +
+                "leer más|ver también|noticias relacionadas|relacionad[oa]s?|related|read more|see also)\\b",
+            RegexOption.IGNORE_CASE,
+        )
+        /** Related boxes are a heading and a few headlines; anything longer is kept. */
+        private const val RELATED_MAX_CHARS = 800
+        /** Share of a related box's text that is links (the headlines). */
+        private const val RELATED_LINK_SHARE = 0.6
+
+        /**
+         * A sidebar (`<aside>`) of headlines needs no known heading: Cadena SER's
+         * "Noticias Radio Galicia" (aside.lml) ended up under the article when cleaned from
+         * the page as the browser has it. Asides that are mostly text (pull quotes, fact
+         * boxes) stay.
+         */
+        private const val ASIDE_MAX_CHARS = 2_000
+
+        private fun removeRelatedBoxes(document: Document) {
+            for (e in document.select("section, aside, div, ul, ol")) {
+                if (e.parent() == null) continue
+                val text = e.text()
+                val isAside = e.tagName() == "aside"
+                val max = if (isAside) ASIDE_MAX_CHARS else RELATED_MAX_CHARS
+                if (text.isEmpty() || text.length >= max) continue
+                if (!isAside && !RELATED_HEADING.containsMatchIn(text)) continue
+                if (e.selectFirst("article") != null) continue
+                val links = e.select("a").sumOf { it.text().length }
+                if (links >= text.length * RELATED_LINK_SHARE) e.remove()
+            }
+        }
+
+        /**
+         * Promo boxes ("Descubre la nueva app de Cadena SER … Descargar", newsletter or
+         * channel sign-ups): a short block whose link carries campaign tracking (utm_…).
+         * Links in the article text are in long paragraphs, so they're never matched.
+         */
+        private const val PROMO_MAX_CHARS = 200
+
+        private fun removePromoBoxes(document: Document) {
+            for (e in document.select("section, aside, div")) {
+                if (e.parent() == null || e.text().length >= PROMO_MAX_CHARS) continue
+                if (e.select("a[href*=utm_campaign], a[href*=utm_source]").isNotEmpty()) e.remove()
+            }
+        }
+
         private fun named(e: Element, name: Regex): Boolean =
             e.classNames().any { name.containsMatchIn(it) } || name.containsMatchIn(e.id())
 
@@ -253,6 +304,8 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 removeConsentDialogs(document)
                 removeAdBoxes(document)
                 removeModals(document)
+                removeRelatedBoxes(document)
+                removePromoBoxes(document)
                 keepLongShareElements(document)
                 unwrapPageForms(document)
                 val article = Readability4JExtended(url, document).parse()

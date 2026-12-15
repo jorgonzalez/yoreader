@@ -11,6 +11,12 @@ every build records its commit id; both show at the bottom of the side menu.
   sidebars of other headlines (Cadena SER's "Noticias Radio Galicia") and short promo
   boxes with campaign links, such as "Descubre la nueva app de Cadena SER … Descargar".
 
+- Desktop page: warns when the phone hasn't updated the sync file for 12 hours. Google
+  Drive sometimes splits the file into a "… 2.json" copy when the phone and the page
+  save at the same moment; the phone then kept saving the copy and the page silently
+  stopped getting new articles. The fix is to choose the file again in the app
+  (Options → Desktop).
+
 ## 0.18.0 - 2026-12-13
 
 - Read aloud no longer reads out blanks and lines drawn with underscores

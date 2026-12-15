@@ -498,6 +498,12 @@
     var html = 'Updated by ' + who + (f.writtenAt ? ' ' + relative(f.writtenAt) : '');
     var waiting = Object.keys(state.pending).length + state.pendingFeeds.length;
     if (waiting) html += '<br>' + waiting + ' change' + (waiting > 1 ? 's' : '') + ' waiting for the phone';
+    var silent = S.phoneSilentSince(f, Date.now());
+    if (silent != null) {
+      html += '<br><span class="warning">The phone last updated this file ' + escapeHtml(relative(silent)) +
+        '. If you have used yoreader since, Google Drive may have split the file into a copy ' +
+        '(“… 2.json”): in the app, choose this file again in Options → Desktop.</span>';
+    }
     if (state.error) html += '<br><span class="error"></span>';
     html += '<br><button id="change-file">Change sync file</button>';
     $('status').innerHTML = html;

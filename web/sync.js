@@ -283,8 +283,11 @@
    */
   function applyPending(file, pending, now, pendingFeeds) {
     var out = Object.assign({ writtenBy: 'web', writtenAt: now }, file);
+    var phoneAt = phoneWrittenAt(file);
     out.writtenBy = 'web';
     out.writtenAt = now;
+    if (phoneAt != null) out.phoneWrittenAt = phoneAt;
+    else delete out.phoneWrittenAt;
     out.articles = view(file, pending);
     var requests = feedRequests(file, pendingFeeds || []);
     var adds = requests.filter(function (r) { return !r.remove; });
@@ -355,8 +358,36 @@
     return repeats ? html.slice(0, m.index) + html.slice(m.index + m[0].length) : html;
   }
 
+  // --- Is the phone still writing? ------------------------------------------------------
+
+  /**
+   * The phone refreshes every hour and writes the file when articles change (and at
+   * least once a day), so this long without a phone write means it writes elsewhere:
+   * Google Drive can split the file into a "… 2.json" copy when both sides write at
+   * once, and the phone keeps writing the copy.
+   */
+  var PHONE_SILENT_MS = 12 * 60 * 60 * 1000;
+
+  /**
+   * When the phone last wrote [file]: its writtenAt if the phone wrote it last, else
+   * the phoneWrittenAt this page keeps when it writes; null if unknown.
+   */
+  function phoneWrittenAt(file) {
+    if (file.writtenBy === 'phone') return typeof file.writtenAt === 'number' ? file.writtenAt : null;
+    return typeof file.phoneWrittenAt === 'number' ? file.phoneWrittenAt : null;
+  }
+
+  /** The phone's last write time if it's older than PHONE_SILENT_MS at [now], else null. */
+  function phoneSilentSince(file, now) {
+    var at = phoneWrittenAt(file);
+    return at != null && now - at > PHONE_SILENT_MS ? at : null;
+  }
+
   var api = {
     FORMAT: FORMAT,
+    PHONE_SILENT_MS: PHONE_SILENT_MS,
+    phoneWrittenAt: phoneWrittenAt,
+    phoneSilentSince: phoneSilentSince,
     VERSION: VERSION,
     SyncError: SyncError,
     parse: parse,

@@ -42,6 +42,12 @@ server is involved: each side reads the file, takes the newer changes and writes
   `removeFeeds` (and sets
   `writtenBy` to `"web"`). It keeps its own changes in the browser until a write by the phone
   includes them, so a phone write that crossed with the desktop page's loses nothing.
+- `phoneWrittenAt` (optional, set only by the desktop page): when the phone last wrote the
+  file, copied from the file the page read (`writtenAt` if the phone wrote it, else its
+  `phoneWrittenAt`). The phone ignores it and drops it when it writes. The page warns when
+  the phone hasn't written for 12 hours (it refreshes hourly): Google Drive can split the
+  file into a "… 2.json" copy when both sides write at once, and the phone then keeps
+  writing the copy, which only choosing the file again on the phone fixes.
 - `writtenBy` and `writtenAt` come first in the file: the phone reads only the first
   200 bytes to see whether the file is still its own last write.
 - Sources added on the desktop page: it writes `"addFeeds": [{ "url", "groups",

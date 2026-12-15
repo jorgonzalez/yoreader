@@ -9,6 +9,7 @@
   --on-accent: #05121F;
   --outline: #3A3F4A;
   --error: #FF6B6B;
+  --warning: #FFC46B;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -79,6 +80,7 @@ a { color: var(--accent); }
 .add-hint { margin: 0; color: var(--muted); font-size: 12px; }
 .status { padding: 10px 16px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--outline); }
 .status .error { color: var(--error); }
+.status .warning { color: var(--warning); }
 .status button { margin-top: 6px; font-size: 12px; padding: 3px 8px; }
 
 .list-pane { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--outline); }

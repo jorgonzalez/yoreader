@@ -5,6 +5,14 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Desktop page: warns when the phone hasn't updated the sync file for 12 hours. Google
+  Drive sometimes splits the file into a "… 2.json" copy when the phone and the page
+  save at the same moment; the phone then kept saving the copy and the page silently
+  stopped getting new articles. The fix is to choose the file again in the app
+  (Options → Desktop).
+
 ## 0.18.0 - 2026-12-13
 
 - Read aloud no longer reads out blanks and lines drawn with underscores

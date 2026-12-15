@@ -121,6 +121,11 @@ phone keeps up to date, so there's no server and nothing to sign in to.
    reads and writes the file on your computer, and your articles never go to GitHub.
    It can also be opened from a copy of `web/` served locally.
 
+If the phone and the page save the file at the same moment, Google Drive sometimes
+splits it into a copy ("yoreader-sync 2.json"), and the phone keeps saving the copy.
+The page then warns that the phone hasn't updated the file for 12 hours: on the phone,
+choose the right file again in Options → Desktop.
+
 ![The desktop page: groups and sources, the article list and the article](docs/screenshots/desktop-page.png)
 
 **Brave** turns off the feature the page needs (the File System Access API) by

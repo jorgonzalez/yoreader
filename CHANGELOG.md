@@ -5,6 +5,12 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Clean up drops "related articles" boxes ("Más información", "Te puede interesar"…),
+  sidebars of other headlines (Cadena SER's "Noticias Radio Galicia") and short promo
+  boxes with campaign links, such as "Descubre la nueva app de Cadena SER … Descargar".
+
 ## 0.18.0 - 2026-12-13
 
 - Read aloud no longer reads out blanks and lines drawn with underscores

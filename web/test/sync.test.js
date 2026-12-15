@@ -222,3 +222,29 @@ test('keeps other headings and late ones', () => {
   assert.equal(S.withoutRepeatedTitle(late, 'Titular'), late);
   assert.equal(S.withoutRepeatedTitle('<p>Sin títulos</p>', ''), '<p>Sin títulos</p>');
 });
+
+test('a write by this page keeps when the phone last wrote', () => {
+  const file = sample(); // written by the phone
+  const ours = S.applyPending(file, {}, NOW + 1);
+  assert.equal(ours.writtenBy, 'web');
+  assert.equal(ours.phoneWrittenAt, file.writtenAt);
+  // A second write by this page carries it on, not its own time.
+  const again = S.applyPending(S.parse(JSON.stringify(ours)), {}, NOW + 2);
+  assert.equal(again.phoneWrittenAt, file.writtenAt);
+  assert.equal(S.phoneWrittenAt(again), file.writtenAt);
+  // Unknown (a file written by an older page): nothing to keep.
+  const old = Object.assign(sample(), { writtenBy: 'web' });
+  assert.equal(S.applyPending(old, {}, NOW + 1).phoneWrittenAt, undefined);
+});
+
+test('warns only when the phone has not written for a long time', () => {
+  const file = sample();
+  const at = file.writtenAt;
+  assert.equal(S.phoneSilentSince(file, at + S.PHONE_SILENT_MS), null);
+  assert.equal(S.phoneSilentSince(file, at + S.PHONE_SILENT_MS + 1), at);
+  // Writes by this page don't count as the phone's.
+  const ours = S.applyPending(file, {}, at + S.PHONE_SILENT_MS);
+  assert.equal(S.phoneSilentSince(ours, at + S.PHONE_SILENT_MS + 1), at);
+  // No known phone write: no warning.
+  assert.equal(S.phoneSilentSince(Object.assign(sample(), { writtenBy: 'web' }), at + 10 * S.PHONE_SILENT_MS), null);
+});

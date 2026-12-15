@@ -290,4 +290,56 @@ class ArticleCleanerTest {
         assertFalse("almacenamiento" in result.text)
         assertTrue("Gastos de logística" in result.text)
     }
+
+    @Test
+    fun dropsRelatedLinkBoxesInsideTheArticle() {
+        // cadenaser.com: a "Más información" box with related headlines between paragraphs.
+        val related = "<section class=\"c-sum la\"><p>Más información</p><ul>" +
+            "<li><a href=\"/a\"><div><span>Una lancha de 1.800 caballos en A Guarda, la pista que delató al narco</span></div></a></li>" +
+            "<li><a href=\"/b\"><div><span>La jueza decreta el ingreso en prisión provisional sin fianza</span></div></a></li></ul></section>"
+        val withRelated = page.replace("</figure>", "</figure>$related")
+        val result = ArticleCleaner.extract(withRelated.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("Más información" in result.text)
+        assertFalse("Una lancha" in result.text)
+        assertTrue("Párrafo número 1" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
+    @Test
+    fun keepsArticleTextThatStartsLikeARelatedBox() {
+        // A paragraph block with few links is text, even if it opens with "Más información".
+        val text = "<div><p>Más información sobre el caso llegará mañana, según fuentes de la investigación " +
+            "consultadas por <a href=\"/ser\">la SER</a>.</p></div>"
+        val withText = page.replace("</figure>", "</figure>$text")
+        val result = ArticleCleaner.extract(withText.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue("Más información sobre el caso" in result.text)
+    }
+
+    @Test
+    fun dropsPromoBoxesWithCampaignLinks() {
+        // cadenaser.com: an app ad inside the article text.
+        val promo = "<section class=\"p-a-fa\"><div class=\"p-a-fa-c\"><img src=\"/app.png\" alt=\"App\">" +
+            "<div class=\"p-a-fa-c-t\"><p>Descubre la nueva app de Cadena SER <span>Te ofrecemos una mejor experiencia de audio y video</span></p>" +
+            "<a href=\"https://trackingcodes.example.com/ser.html?utm_campaign=app-include-articulo&utm_source=web\">Descargar</a></div></div></section>"
+        val withPromo = page.replace("</figure>", "</figure>$promo")
+        val result = ArticleCleaner.extract(withPromo.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("Descubre la nueva app" in result.text)
+        assertFalse("Descargar" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
+    @Test
+    fun dropsHeadlineSidebarsButKeepsTextAsides() {
+        // cadenaser.com: "Noticias Radio Galicia" (aside.lml), a list of other headlines.
+        val sidebar = "<aside class=\"lml\"><p><span>Noticias Radio Galicia</span></p><ul>" +
+            "<li><a href=\"/a\">Finaliza el reto del Fiat 500 en Coruña tras 52 horas con tres finalistas</a><p>14/12/2026</p></li>" +
+            "<li><a href=\"/b\">La presidenta de la Diputación de Lugo se pronuncia sobre la situación de Sargadelos</a><p>14/12/2026</p></li></ul></aside>"
+        val quote = "<aside class=\"quote\"><p>Cita destacada: el operativo en tierra era clave para la red, según los investigadores.</p></aside>"
+        val withAsides = page.replace("</figure>", "</figure>$quote").replace("</article>", "$sidebar</article>")
+        val result = ArticleCleaner.extract(withAsides.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse("Noticias Radio Galicia" in result.text)
+        assertFalse("Fiat 500" in result.text)
+        assertTrue("Cita destacada" in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
 }

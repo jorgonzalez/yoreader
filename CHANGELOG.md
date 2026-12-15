@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up drops "related articles" boxes ("Más información", "Te puede interesar"…),
+  sidebars of other headlines (Cadena SER's "Noticias Radio Galicia") and short promo
+  boxes with campaign links, such as "Descubre la nueva app de Cadena SER … Descargar".
+
 - Desktop page: warns when the phone hasn't updated the sync file for 12 hours. Google
   Drive sometimes splits the file into a "… 2.json" copy when the phone and the page
   save at the same moment; the phone then kept saving the copy and the page silently

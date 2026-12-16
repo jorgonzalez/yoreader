@@ -10,7 +10,7 @@ plugins {
 // --- Versioning -------------------------------------------------------------------
 // versionName and versionCode are set by hand at each release in defaultConfig below
 // (see CHANGELOG.md), written as literals so F-Droid can read them from the source at
-// each tag. versionCode is major * 10000 + minor * 100 + patch (0.18.0 -> 1800); the
+// each tag. versionCode is major * 10000 + minor * 100 + patch (0.18.1 -> 1801); the
 // changelog for each is in fastlane/metadata/android/en-US/changelogs/<versionCode>.txt.
 // The commit id comes from git, so each build says what code it is ("unknown" without git).
 
@@ -47,8 +47,8 @@ android {
         applicationId = "com.yoreader.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1800
-        versionName = "0.18.0"
+        versionCode = 1801
+        versionName = "0.18.1"
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
     }
 

@@ -1,0 +1,3 @@
+- Clean up drops "related articles" boxes, headline sidebars and app promos (Cadena SER)
+- Subscriber-only articles: Clean up shows the free part and says the rest is for subscribers
+- Laptop page: warns when the phone stops updating the sync file (Google Drive "… 2.json" copies)

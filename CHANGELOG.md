@@ -7,6 +7,11 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up on subscriber-only articles (e.g. El Confidencial's) shows the part anyone
+  can read and ends with "The rest of this article is for subscribers only", instead of
+  failing with "Couldn't find the article text". Subscribers who log in on the original
+  page and clean it up there still get the whole article.
+
 - Clean up drops "related articles" boxes ("Más información", "Te puede interesar"…),
   sidebars of other headlines (Cadena SER's "Noticias Radio Galicia") and short promo
   boxes with campaign links, such as "Descubre la nueva app de Cadena SER … Descargar".

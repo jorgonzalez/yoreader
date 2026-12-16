@@ -342,4 +342,51 @@ class ArticleCleanerTest {
         assertTrue("Cita destacada" in result.text)
         assertTrue("Párrafo número 6" in result.text)
     }
+
+    private val notFree = "<script type=\"application/ld+json\">{\"@type\":\"NewsArticle\",\"isAccessibleForFree\":false}</script>"
+    private val freePart = "<div class=\"summary\"><p>La Comisión Europea amenaza con dejar fuera de juego los planes del club. " +
+        "La Dirección General de Competencia analiza la posible concesión de ayudas públicas por la recalificación.</p></div>"
+
+    private fun subscriberPage(visible: String, hidden: String) = """
+        <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Noticia</title>$notFree</head>
+        <body><main><article><h1>Titular de la noticia</h1>$visible$hidden</article></main></body></html>
+    """.trimIndent()
+
+    @Test
+    fun subscriberOnlyArticlesShowTheFreePartAndANote() {
+        // elconfidencial.com: the whole text is sent inside a hidden element for subscribers.
+        val page = subscriberPage(freePart, "<div id=\"news-body-cc\" hidden>$body<p>Texto solo para suscriptores.</p></div>")
+        val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue(result.paywalled)
+        assertTrue("La Comisión Europea" in result.text)
+        assertTrue(result.text.endsWith(ArticleCleaner.PAYWALL_NOTE))
+        assertTrue(ArticleCleaner.PAYWALL_NOTE in result.html)
+        // The held-back text isn't kept, not even hidden.
+        assertFalse("suscriptores" in result.html)
+        assertFalse("Párrafo número 1" in result.html)
+    }
+
+    @Test
+    fun subscribersGetTheWholeArticleWithoutANote() {
+        // Cleaned from a logged-in browser page: nothing hidden, the full text shows.
+        val page = subscriberPage(freePart + body + body, "")
+        val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse(result.paywalled)
+        assertFalse(ArticleCleaner.PAYWALL_NOTE in result.text)
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
+    @Test
+    fun subscriberOnlyArticlesWithNothingFreeSaySo() {
+        val page = subscriberPage("", "<div hidden>$body</div>")
+        val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia")
+        assertEquals(CleanResult.Failure("This article is for subscribers only"), result)
+    }
+
+    @Test
+    fun freeArticlesAreNotMarkedAsPaywalled() {
+        val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse(result.paywalled)
+        assertFalse(ArticleCleaner.PAYWALL_NOTE in result.text)
+    }
 }

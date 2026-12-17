@@ -256,4 +256,17 @@ class SpeechTextTest {
         assertEquals(text.indexOf("KWh"), spoken.original(spoken.text.indexOf("kilovatios")))
         assertEquals(text.indexOf("al día"), spoken.original(spoken.text.indexOf("al día")))
     }
+
+    @Test
+    fun spanishThreeLetterAcronymsMadeLikeAWordAreSaid() {
+        // From yolibro #81.
+        assertEquals(
+            "La Pác, el Píb, el Níf, la USA, el VIH, un SOS, la ONU y la DGT.",
+            SpeechText.spoken("La PAC, el PIB, el NIF, la USA, el VIH, un SOS, la ONU y la DGT.", "es").text,
+        )
+        // Roman numerals stay numbers; same length, so offsets don't move.
+        assertEquals("Luis XIV, siglo XIX, Vóx.", SpeechText.forVoice("Luis XIV, siglo XIX, VOX.", "es-ES"))
+        // Other languages keep spelling them ("the PAC").
+        assertEquals("the PAC and the GOP", SpeechText.spoken("the PAC and the GOP", "en").text)
+    }
 }

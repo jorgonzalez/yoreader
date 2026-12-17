@@ -115,8 +115,9 @@ class ArticleSpeaker(
 
     /** Stops the engine and the playback (callers bump [session] first). */
     private fun halt() {
-        tts?.stop()
+        // The audio first: it stops asking the engine for pieces before its queue is cleared.
         audio.stop()
+        tts?.stop()
     }
 
     /** Read to the end of the article. */
@@ -414,7 +415,10 @@ class ArticleSpeaker(
             finished()
             return
         }
-        engine.stop() // drops anything an earlier run still had queued
+        // engine.stop() drops anything an earlier run still had queued (the old run stops
+        // asking for more first).
+        audio.stop()
+        engine.stop()
         audio.start(run, parts) { part, file ->
             // The engine takes the pitch with each request, so quotes can have their own.
             engine.setPitch(part.pitch)

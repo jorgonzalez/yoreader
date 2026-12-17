@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud keeps its audio fed on a thread of its own, so a busy screen (a page
+  loading, a long list scrolling) can't make it run dry and cut the next words. From
+  yolibro.
+
 - Read aloud no longer clips the first word after a run of short paragraphs: when
   the voice falls behind, a short silence fills the gap instead. From yolibro.
 

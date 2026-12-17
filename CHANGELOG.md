@@ -7,6 +7,11 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud stops, with "The voice stopped answering. Tap play to try again.", when
+  the phone's voice makes nothing for 20 seconds. It used to wait forever (with the
+  new silence filling, playing silence), keeping the audio output and the app awake
+  and draining the battery until stopped by hand.
+
 - Read aloud keeps its audio fed on a thread of its own, so a busy screen (a page
   loading, a long list scrolling) can't make it run dry and cut the next words. From
   yolibro.

@@ -418,7 +418,7 @@ class ArticleSpeaker(
         audio.start(run, parts) { part, file ->
             // The engine takes the pitch with each request, so quotes can have their own.
             engine.setPitch(part.pitch)
-            engine.synthesizeToFile(SpeechText.forVoice(part.text), null, file, part.id(run)) == TextToSpeech.SUCCESS
+            engine.synthesizeToFile(part.text, null, file, part.id(run)) == TextToSpeech.SUCCESS
         }
         _state.update { at(it.copy(status = Status.SPEAKING), first, start) }
     }
@@ -427,17 +427,20 @@ class ArticleSpeaker(
     private data class Run(val index: Int, val from: Int, val text: String, val quoted: Boolean)
 
     /**
-     * [runs] as parts for the engine. Quotes are read a little higher ([QUOTE_PITCH]),
+     * [runs] as parts for the engine, in the words the voice gets ([SpeechText.spoken]),
+     * which may differ in length from the text on screen. Quotes are read a little higher ([QUOTE_PITCH]),
      * with a short pause ([QUOTE_PAUSE_MS]) before and after them, so they stand out
      * from the text around them as when a person reads aloud.
      */
     private fun withQuoteVoice(runs: List<Run>): List<SpeechAudio.Part> =
         runs.mapIndexed { k, r ->
             val nextQuoted = runs.getOrNull(k + 1)?.quoted == true
+            val spoken = SpeechText.spoken(r.text, _state.value.language)
             SpeechAudio.Part(
-                r.index, r.from, r.text,
+                r.index, r.from, spoken.text,
                 pauseAfterMs = if (r.quoted || nextQuoted) QUOTE_PAUSE_MS else 0L,
                 pitch = if (r.quoted) QUOTE_PITCH else 1f,
+                original = spoken::original,
             )
         }
 

@@ -208,4 +208,31 @@ class SpeechTextTest {
         val runs = SpeechText.splitAtQuotes(0, text.length, SpeechText.quotes(text)).map { text.substring(it.first, it.second) }
         assertEquals(listOf("Lo llamó ", "“un error”.", " Luego (", "“basta”).", " Y ", "«ya»…"), runs)
     }
+
+    @Test
+    fun respelledTextMapsBackToTheTextOnScreen() {
+        // From yolibro #83.
+        val text = "Uses 5 kWh a day."
+        val spoken = SpeechText.respell(text, listOf(7..9 to "kilowatt hours"))
+        assertEquals("Uses 5 kilowatt hours a day.", spoken.text)
+        assertEquals(5, spoken.original(5)) // "5"
+        assertEquals(7, spoken.original(7)) // the respelled word: its start
+        assertEquals(7, spoken.original(15))
+        assertEquals(text.indexOf("a day"), spoken.original(spoken.text.indexOf("a day")))
+        assertEquals(text.length, spoken.original(spoken.text.length))
+        assertEquals(text.length, spoken.original(999))
+        // Without changes: the same offsets.
+        val same = SpeechText.spoken("Plain text.", "en")
+        assertEquals("Plain text.", same.text)
+        assertEquals(6, same.original(6))
+    }
+
+    @Test
+    fun aFullStopBeforeALowercaseWordDoesNotEndTheSentence() {
+        // yolibro #80; yoreader already had it. (Unlike yolibro, "U.S. It" doesn't end a
+        // sentence here: "S." before a capital is taken for an initial, as in "George W. Bush".)
+        val text = "The U.S. government said no. It was 9 a.m. and late... but fine. Then it ended."
+        assertEquals(listOf(0, text.indexOf("It"), text.indexOf("Then")), SpeechText.sentenceStarts(text))
+        assertEquals(listOf(0, text.indexOf("It")), SpeechText.pieceStarts(text, 0, 1, 400))
+    }
 }

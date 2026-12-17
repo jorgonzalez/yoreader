@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- The Spanish voice says three-letter acronyms that read like a word ("PAC", "PIB",
+  "NIF", "VOX") instead of spelling them out; "USA", "VIH", "SOS", "DGT" and Roman
+  numerals ("XIV") are still read as before. From yolibro.
+
 - The Spanish and German voices say well-known Italian names the Italian way:
   "Giorgia" no longer sounds like "Jiorjia" (also Giuseppe, Luigi, Francesca, Draghi,
   Puccini, Michelangelo and others). From yolibro.

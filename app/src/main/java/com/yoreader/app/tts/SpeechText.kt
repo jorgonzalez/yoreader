@@ -102,14 +102,43 @@ object SpeechText {
      * words of 4+ letters that can be said as a word ("YAML", "NATO", "UNESCO") become
      * "Yaml", "Nato", "Unesco", which voices say as a word instead of spelling them;
      * ones that can't ("HTML", "PSOE", "ASML") stay as they are and are spelled.
+     * For a Spanish voice ([language] "es…"), three-letter ones made of consonant, vowel,
+     * consonant ("PAC", "PIB", "VOX") become a word with an accent ("Pác"), or the voice
+     * takes them for English; "SOS", "VIH" and Roman numerals ("XIV") stay as they are.
      * The dot after an initial ("George W. Bush") is dropped, so there's no pause there,
      * and "[...]" / "(…)" marks of cut text are left out.
      */
-    fun forVoice(text: String): String =
-        CAPS_WORD.replace(text) { m ->
+    fun forVoice(text: String, language: String = ""): String {
+        var out = CAPS_WORD.replace(text) { m ->
             val w = m.value
             if (sayable(w)) w[0] + w.substring(1).lowercase() else w
-        }.replace(INITIAL_DOT, " ").replace(CUT_MARK) { " ".repeat(it.value.length) }
+        }
+        if (language.substringBefore('-') == "es") {
+            out = SPANISH_SHORT_WORD.replace(out) { m ->
+                val w = m.value
+                if (w == "SOS" || w.all { it in ROMAN }) w else withSpanishAccent(w[0] + w.substring(1).lowercase())
+            }
+        }
+        return out.replace(INITIAL_DOT, " ").replace(CUT_MARK) { " ".repeat(it.value.length) }
+    }
+
+    /**
+     * A Spanish three-letter acronym read as a word: consonant, vowel, consonant, not a
+     * silent H ("PAC", not "VIH"). From yolibro #81.
+     */
+    private val SPANISH_SHORT_WORD = Regex("(?<![\\p{L}\\p{N}])[B-DF-HJ-NP-TV-Z][AEIOU][B-DF-GJ-NP-TV-Z](?![\\p{L}\\p{N}])")
+
+    /** Letters of Roman numerals: "XIV", "XIX", "MIL" are numbers the voice already reads. */
+    private const val ROMAN = "IVXLCDM"
+
+    /** [word] with an acute accent on its vowel if it has exactly one ("Pac" → "Pác"). */
+    private fun withSpanishAccent(word: String): String {
+        val vowels = word.withIndex().filter { it.value in "aeiouAEIOU" }
+        if (vowels.size != 1 || word.any { it in "áéíóúÁÉÍÓÚ" }) return word
+        val (at, v) = vowels[0]
+        val accented = "áéíóúÁÉÍÓÚ"["aeiouAEIOU".indexOf(v)]
+        return word.substring(0, at) + accented + word.substring(at + 1)
+    }
 
     /**
      * Text as handed to the voice, which may differ in length from the text on screen
@@ -127,7 +156,7 @@ object SpeechText {
      * for the highlight and following.
      */
     fun spoken(text: String, language: String): Spoken =
-        respell(forVoice(text), unitWords(text, language) + ItalianNames.respellings(text, language))
+        respell(forVoice(text, language), unitWords(text, language) + ItalianNames.respellings(text, language))
 
     /** kWh, MWh, GWh, TWh (any case of k, w, h); kW, MW, GW only after a number. */
     private val ENERGY_UNIT = Regex("(?<![\\p{L}\\p{N}])([kKMGT])([wW][hH]|W)(?![\\p{L}\\p{N}])")

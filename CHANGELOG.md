@@ -5,7 +5,7 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.19.0 - 2026-12-17
 
 - Read aloud stops, with "The voice stopped answering. Tap play to try again.", when
   the phone's voice makes nothing for 20 seconds. It used to wait forever (with the

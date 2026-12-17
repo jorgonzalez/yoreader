@@ -10,6 +10,7 @@ import okhttp3.Request
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.Entities
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -320,6 +321,31 @@ class ArticleCleaner(private val client: OkHttpClient) {
         /** A free part can be short: a subtitle and a paragraph. */
         private const val MIN_FREE_PART_CHARS = 100
 
+        /** Shorter descriptions are labels, not subtitles. */
+        private const val SUBTITLE_MIN_CHARS = 40
+        private val SPACES = Regex("\\s+")
+        private fun squash(text: String): String = SPACES.replace(text, " ").trim()
+
+        /**
+         * The page's subtitle (standfirst): its meta description, when the page also shows
+         * that text in an element of its own. Readability leaves out the header it sits in
+         * (elconfidencial.com's h2.landscapePhotoRight__subTitle, next to the h1), so it's
+         * put back above the text. Read before anything is removed from [document].
+         */
+        private fun subtitle(document: Document): String? {
+            val description = document.select("meta[property=og:description], meta[name=description]")
+                .map { squash(it.attr("content")) }.firstOrNull { it.length >= SUBTITLE_MIN_CHARS }
+                ?: return null
+            val shown = document.body()?.select("h2, h3, h4, p, div, span")?.any { e ->
+                e.text().length == description.length && squash(e.text()) == description &&
+                    !e.`is`(HIDDEN) && e.parents().none { it.`is`(HIDDEN) }
+            } ?: false
+            return description.takeIf { shown }
+        }
+
+        /** Letters and digits only, to compare texts whatever their spacing and punctuation. */
+        private fun comparable(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
+
         private fun named(e: Element, name: Regex): Boolean =
             e.classNames().any { name.containsMatchIn(it) } || name.containsMatchIn(e.id())
 
@@ -328,6 +354,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 val document = parse()
                 if (isBrowserCheck(document)) return CleanResult.Failure(BROWSERS_ONLY, blocked = true)
                 val subscriberOnly = isSubscriberOnly(document)
+                val subtitle = subtitle(document)
                 if (subscriberOnly) removeHidden(document)
                 removeConsentDialogs(document)
                 removeAdBoxes(document)
@@ -337,17 +364,24 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 keepLongShareElements(document)
                 unwrapPageForms(document)
                 val article = Readability4JExtended(url, document).parse()
-                val html = article.content
+                var html = article.content
                     ?: return CleanResult.Failure("Couldn't find the article text on this page")
-                val text = Html.toParagraphs(html).joinToString("\n\n")
+                var text = Html.toParagraphs(html).joinToString("\n\n")
                 val title = article.title?.trim()?.takeIf { it.isNotEmpty() }
                 when {
                     subscriberOnly && text.length < MIN_FREE_PART_CHARS ->
-                        CleanResult.Failure("This article is for subscribers only")
+                        return CleanResult.Failure("This article is for subscribers only")
                     !subscriberOnly && text.length < MIN_TEXT_CHARS ->
-                        CleanResult.Failure("Couldn't find the article text on this page (paywall or consent page?)")
-                    else -> CleanResult.Success(html, text, title)
+                        return CleanResult.Failure("Couldn't find the article text on this page (paywall or consent page?)")
                 }
+                if (subtitle != null) {
+                    val key = comparable(subtitle)
+                    if (key !in comparable(text) && key != comparable(title.orEmpty())) {
+                        html = "<p><strong>${Entities.escape(subtitle)}</strong></p>\n$html"
+                        text = "$subtitle\n\n$text"
+                    }
+                }
+                CleanResult.Success(html, text, title)
             } catch (e: Exception) {
                 CleanResult.Failure("Couldn't read this page")
             }

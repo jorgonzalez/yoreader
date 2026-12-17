@@ -378,4 +378,35 @@ class ArticleCleanerTest {
         val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia")
         assertEquals(CleanResult.Failure("This article is for subscribers only"), result)
     }
+
+    private val standfirst = "La Comisión Europea está examinando la posible concesión de ayudas públicas al club"
+
+    private fun withStandfirst(shown: String) = page
+        .replace("<title>Noticia</title>", "<title>Noticia</title><meta property=\"og:description\" content=\"$standfirst\">")
+        .replace("<main>", "<header><h1>Titular</h1>$shown</header><main>")
+
+    @Test
+    fun putsBackTheSubtitleReadabilityLeavesOut() {
+        // elconfidencial.com: h2.landscapePhotoRight__subTitle in the header, = the meta description.
+        val html = withStandfirst("<h2 class=\"landscapePhotoRight__subTitle\">$standfirst</h2>")
+        val result = ArticleCleaner.extract(html.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue(result.text.startsWith(standfirst + "\n\n"))
+        assertTrue("<strong>$standfirst</strong>" in result.html)
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
+    @Test
+    fun noSubtitleFromADescriptionThePageDoesNotShow() {
+        val result = ArticleCleaner.extract(withStandfirst("").toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse(standfirst in result.text)
+        val hidden = withStandfirst("<h2 hidden>$standfirst</h2>")
+        assertFalse(standfirst in (ArticleCleaner.extract(hidden.toByteArray(), "https://example.es/noticia") as CleanResult.Success).text)
+    }
+
+    @Test
+    fun noSecondCopyOfASubtitleTheArticleKeeps() {
+        val html = withStandfirst("").replace("<h1>Titular de la noticia</h1>", "<h1>Titular de la noticia</h1><p>$standfirst.</p>")
+        val result = ArticleCleaner.extract(html.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertEquals(1, Regex(Regex.escape(standfirst)).findAll(result.text).count())
+    }
 }

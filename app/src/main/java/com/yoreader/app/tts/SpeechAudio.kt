@@ -104,6 +104,8 @@ internal class SpeechAudio(context: Context, private val events: Events) {
     private var trackRate = 0
     /** Frames written into the track so far. */
     private var written = 0L
+    /** Times silence was written because the engine was behind (see [keepFed]). */
+    private var fills = 0
     private var lastOffset = -1
 
     /**
@@ -224,18 +226,7 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         // After the last piece, silence to push its end through the track's buffer.
         val tail = if (k == parts.lastIndex) ByteArray(a.sampleRate * 2 * (BUFFER_MS + 300) / 1000) else ByteArray(0)
         writer.execute {
-            var ok = true
-            for (data in listOf(pcm, tail)) {
-                var at = 0
-                while (at < data.size && ok && track === t) {
-                    val n = t.write(data, at, data.size - at, AudioTrack.WRITE_NON_BLOCKING)
-                    when {
-                        n < 0 -> ok = false
-                        n == 0 -> Thread.sleep(WAIT_MS)
-                        else -> at += n
-                    }
-                }
-            }
+            val ok = writeAll(t, pcm, tail)
             onMain {
                 if (run != r || track !== t) return@onMain
                 writing = false
@@ -245,6 +236,58 @@ internal class SpeechAudio(context: Context, private val events: Events) {
                     return@onMain
                 }
                 nextToWrite = k + 1
+                feed()
+            }
+        }
+    }
+
+    /**
+     * Writes [chunks] into [t], waiting while its buffer is full (writer thread). False
+     * if the track refused; stops early, true, once [t] is no longer the run's track.
+     */
+    private fun writeAll(t: AudioTrack, vararg chunks: ByteArray): Boolean {
+        for (data in chunks) {
+            var at = 0
+            while (at < data.size && track === t) {
+                val n = t.write(data, at, data.size - at, AudioTrack.WRITE_NON_BLOCKING)
+                when {
+                    n < 0 -> return false
+                    n == 0 -> Thread.sleep(WAIT_MS)
+                    else -> at += n
+                }
+            }
+        }
+        return true
+    }
+
+    /**
+     * Keeps the track from running dry while the engine is behind (many short paragraphs
+     * in a row, a slow phone): when the next piece isn't ready and less than [FILL_BELOW_MS]
+     * of sound is left, writes [FILL_MS] of silence. A dry track restarts with a fade-in
+     * (and Bluetooth may have to wake up), which clipped the next piece's first word; a
+     * slightly longer pause is better. Pieces' start frames count the silence, so word
+     * positions stay right.
+     */
+    private fun keepFed(t: AudioTrack, head: Long) {
+        if (writing || nextToWrite == 0 || nextToWrite >= parts.size) return
+        if (audio[nextToWrite]?.pcm != null) return
+        if (written - head > trackRate.toLong() * FILL_BELOW_MS / 1000) return
+        val frames = trackRate * FILL_MS / 1000
+        writing = true
+        written += frames
+        fills++
+        Log.d(TAG, "Engine behind: $FILL_MS ms of silence before piece $nextToWrite ($fills times)")
+        val r = run
+        writer.execute {
+            val ok = writeAll(t, ByteArray(frames * 2))
+            onMain {
+                if (run != r || track !== t) return@onMain
+                writing = false
+                if (!ok) {
+                    halt()
+                    events.failed(r, "Couldn't play the speech")
+                    return@onMain
+                }
                 feed()
             }
         }
@@ -300,6 +343,7 @@ internal class SpeechAudio(context: Context, private val events: Events) {
             val t = track
             if (t != null) {
                 val head = t.playbackHeadPosition.toLong() and 0xFFFFFFFFL
+                keepFed(t, head)
                 // The piece being heard: the last one written that has started.
                 var k = current.coerceAtLeast(0)
                 while (audio[k + 1]?.let { it.startFrame in 0..head } == true) k++
@@ -365,6 +409,7 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         writing = false
         current = -1
         written = 0
+        fills = 0
         lastOffset = -1
         if (wakeLock.isHeld) wakeLock.release()
     }
@@ -385,6 +430,10 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         const val MIN_SILENCE_MS = 120L
         /** How much sound the track holds ahead of what's heard. */
         const val BUFFER_MS = 500
+        /** Below this much sound left in the track, with the next piece not ready, silence is added. */
+        const val FILL_BELOW_MS = 250
+        /** Silence added each time (the poll looks again every [POLL_MS]). */
+        const val FILL_MS = 200
         /** How long the writer waits for room in the track. */
         const val WAIT_MS = 20L
         /** Held while speaking (renewed every piece), so pauses don't let the CPU sleep. */

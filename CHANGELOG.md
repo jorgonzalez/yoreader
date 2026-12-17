@@ -7,6 +7,9 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud no longer clips the first word after a run of short paragraphs: when
+  the voice falls behind, a short silence fills the gap instead. From yolibro.
+
 - The Spanish voice says three-letter acronyms that read like a word ("PAC", "PIB",
   "NIF", "VOX") instead of spelling them out; "USA", "VIH", "SOS", "DGT" and Roman
   numerals ("XIV") are still read as before. From yolibro.

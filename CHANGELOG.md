@@ -5,6 +5,11 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Subscriber-only articles no longer end with "The rest of this article is for
+  subscribers only": just the part anyone can read is shown and read aloud.
+
 ## 0.18.1 - 2026-12-16
 
 - Clean up on subscriber-only articles (e.g. El Confidencial's) shows the part anyone

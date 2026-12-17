@@ -1,0 +1,4 @@
+- Read aloud says units like kWh in words, Italian names the Italian way (es, de) and Spanish acronyms like PAC as a word
+- Read aloud no longer clips words: silence fills the gap and audio is fed on its own thread
+- Read aloud stops after 20 s if the voice stops answering, instead of draining the battery
+- Clean up keeps the article's subtitle

@@ -122,10 +122,12 @@ object SpeechText {
 
     /**
      * [text] as handed to the voice in [language] (a voice id such as "es" or "pt-BR"):
-     * [forVoice], with energy units said in words ([unitWords]), and the way back to
-     * [text]'s offsets for the highlight and following.
+     * [forVoice], with energy units said in words ([unitWords]) and Italian names
+     * spelled the way they sound ([ItalianNames]), and the way back to [text]'s offsets
+     * for the highlight and following.
      */
-    fun spoken(text: String, language: String): Spoken = respell(forVoice(text), unitWords(text, language))
+    fun spoken(text: String, language: String): Spoken =
+        respell(forVoice(text), unitWords(text, language) + ItalianNames.respellings(text, language))
 
     /** kWh, MWh, GWh, TWh (any case of k, w, h); kW, MW, GW only after a number. */
     private val ENERGY_UNIT = Regex("(?<![\\p{L}\\p{N}])([kKMGT])([wW][hH]|W)(?![\\p{L}\\p{N}])")

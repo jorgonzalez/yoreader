@@ -235,4 +235,25 @@ class SpeechTextTest {
         assertEquals(listOf(0, text.indexOf("It"), text.indexOf("Then")), SpeechText.sentenceStarts(text))
         assertEquals(listOf(0, text.indexOf("It")), SpeechText.pieceStarts(text, 0, 1, 400))
     }
+
+    @Test
+    fun energyUnitsAreSaidInWords() {
+        // From yolibro #84.
+        assertEquals(
+            "El precio del kilovatio hora: 1 kilovatio hora, 250 kilovatios hora, 3,5 megavatios hora y 40 kilovatios.",
+            SpeechText.spoken("El precio del KWh: 1 kWh, 250 kWh, 3,5 MWh y 40 kW.", "es").text,
+        )
+        assertEquals("a 2 gigawatt hours plant, 1 kilowatt hour", SpeechText.spoken("a 2 GWh plant, 1 kWh", "en-GB").text)
+        assertEquals("100 Kilowattstunden, 5 Kilowatt", SpeechText.spoken("100 kWh, 5 kW", "de").text)
+        assertEquals("10 chilowattora", SpeechText.spoken("10 kWh", "it").text)
+        assertEquals("5 quilowatts-hora", SpeechText.spoken("5 kWh", "pt-BR").text)
+        // A lone kW, or a unit inside a word, isn't changed; nor are languages without names here.
+        assertEquals("the kW key, okWh", SpeechText.spoken("the kW key, okWh", "en").text)
+        assertEquals("5 kWh", SpeechText.spoken("5 kWh", "tr").text)
+        // Places still point at the unit on screen.
+        val text = "Son 5 KWh al día."
+        val spoken = SpeechText.spoken(text, "es")
+        assertEquals(text.indexOf("KWh"), spoken.original(spoken.text.indexOf("kilovatios")))
+        assertEquals(text.indexOf("al día"), spoken.original(spoken.text.indexOf("al día")))
+    }
 }

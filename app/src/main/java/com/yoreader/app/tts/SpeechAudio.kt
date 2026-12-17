@@ -5,8 +5,10 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
+import android.os.Process
 import android.util.Log
 import java.io.File
 import java.util.concurrent.Executors
@@ -27,10 +29,12 @@ import java.util.concurrent.Executors
  *
  * Where the voice is comes from the track's play position: which piece's frames are
  * playing, and within it the engine's word marks (onRangeStart gives each word's audio
- * frame); engines without them get an estimate by time. Everything here runs on the
- * main thread, except the blocking writes into the track.
+ * frame); engines without them get an estimate by time. Everything here runs on its own
+ * audio thread ([loop]), except the blocking writes into the track: on the main thread,
+ * a busy screen (a new chapter loading) delayed the checks that keep the track fed, the
+ * track ran dry and the next words were clipped. [Events] still come on the main thread.
  */
-internal class SpeechAudio(context: Context, private val events: Events) {
+internal class SpeechAudio(context: Context, private val listener: Events) {
 
     interface Events {
         /** Run [run] is speaking chunk [index] at character [offset] (a piece started or a word went by). */
@@ -76,9 +80,18 @@ internal class SpeechAudio(context: Context, private val events: Events) {
     }
 
     private val appContext = context.applicationContext
-    private val main = Handler(Looper.getMainLooper())
+    private val ui = Handler(Looper.getMainLooper())
+    private val thread = HandlerThread("speech-audio", Process.THREAD_PRIORITY_AUDIO).apply { start() }
+    private val loop = Handler(thread.looper)
     /** For the position poll only: [halt] clears it. */
-    private val timers = Handler(Looper.getMainLooper())
+    private val timers = Handler(thread.looper)
+    /** [listener], called on the main thread ([Events.ended] off it, as before). */
+    private val events = object : Events {
+        override fun at(run: Int, index: Int, offset: Int) { ui.post { listener.at(run, index, offset) } }
+        override fun ended(run: Int) = listener.ended(run)
+        override fun failed(run: Int, message: String) { ui.post { listener.failed(run, message) } }
+        override fun measured(run: Int, chars: Int, millis: Long) { ui.post { listener.measured(run, chars, millis) } }
+    }
     private val background = Executors.newSingleThreadExecutor()
     /** Writes into the track, waiting while its buffer is full. */
     private val writer = Executors.newSingleThreadExecutor()
@@ -107,13 +120,23 @@ internal class SpeechAudio(context: Context, private val events: Events) {
     /** Times silence was written because the engine was behind (see [keepFed]). */
     private var fills = 0
     private var lastOffset = -1
+    /**
+     * The run last started or stopped, set at once on the caller's thread: until [loop]
+     * gets to it, the old run must not ask the engine for more (its queue was just cleared).
+     */
+    @Volatile private var latest = NONE
 
     /**
      * Starts run [run]: [parts] in order, after a short silence (so Bluetooth outputs are
      * awake when the first word comes). [synthesize] asks the engine to write a part to a
      * file under the part's id; false if it refused.
      */
-    fun start(run: Int, parts: List<Part>, synthesize: (Part, File) -> Boolean) = onMain {
+    fun start(run: Int, parts: List<Part>, synthesize: (Part, File) -> Boolean) {
+        latest = run
+        onLoop { begin(run, parts, synthesize) }
+    }
+
+    private fun begin(run: Int, parts: List<Part>, synthesize: (Part, File) -> Boolean) {
         halt()
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }
@@ -126,7 +149,12 @@ internal class SpeechAudio(context: Context, private val events: Events) {
     }
 
     /** Stops playing and forgets the run; the engine's late callbacks are ignored. */
-    fun stop() = onMain {
+    fun stop() {
+        latest = NONE
+        onLoop { end() }
+    }
+
+    private fun end() {
         halt()
         run = NONE
         dir.listFiles()?.forEach { it.delete() }
@@ -134,13 +162,13 @@ internal class SpeechAudio(context: Context, private val events: Events) {
 
     // Engine callbacks (any thread).
 
-    fun began(id: String?, sampleRate: Int) = onMain { find(id)?.sampleRate = sampleRate }
+    fun began(id: String?, sampleRate: Int) = onLoop { find(id)?.sampleRate = sampleRate }
 
-    fun word(id: String?, start: Int, frame: Int) = onMain { find(id)?.marks?.add(start to frame) }
+    fun word(id: String?, start: Int, frame: Int) = onLoop { find(id)?.marks?.add(start to frame) }
 
-    fun written(id: String?) = onMain {
-        val k = byId[id] ?: return@onMain
-        val a = audio[k] ?: return@onMain
+    fun written(id: String?) = onLoop {
+        val k = byId[id] ?: return@onLoop
+        val a = audio[k] ?: return@onLoop
         val marks = ArrayList(a.marks)
         val length = parts[k].text.length
         background.execute {
@@ -164,13 +192,13 @@ internal class SpeechAudio(context: Context, private val events: Events) {
             } catch (e: Exception) {
                 Log.w(TAG, "Couldn't read ${a.file.name}", e)
             }
-            onMain {
-                if (audio[k] !== a) return@onMain
+            onLoop {
+                if (audio[k] !== a) return@onLoop
                 if (pcm == null) {
                     val r = run
                     halt()
                     events.failed(r, "Couldn't play the speech")
-                    return@onMain
+                    return@onLoop
                 }
                 a.sampleRate = rate
                 a.words = words
@@ -182,7 +210,7 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         }
     }
 
-    fun error(id: String?, message: String) = onMain {
+    fun error(id: String?, message: String) = onLoop {
         if (byId[id] != null) {
             val r = run
             halt()
@@ -195,6 +223,7 @@ internal class SpeechAudio(context: Context, private val events: Events) {
     /** Asks for pieces up to [AHEAD] past the one being heard. */
     private fun requestMore() {
         while (requested < parts.size && requested <= current.coerceAtLeast(0) + AHEAD) {
+            if (run != latest) return
             val k = requested++
             val part = parts[k]
             val silence = if (k == 0) LEAD_IN_MS else parts[k - 1].pauseAfterMs.coerceAtLeast(MIN_SILENCE_MS)
@@ -227,13 +256,13 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         val tail = if (k == parts.lastIndex) ByteArray(a.sampleRate * 2 * (BUFFER_MS + 300) / 1000) else ByteArray(0)
         writer.execute {
             val ok = writeAll(t, pcm, tail)
-            onMain {
-                if (run != r || track !== t) return@onMain
+            onLoop {
+                if (run != r || track !== t) return@onLoop
                 writing = false
                 if (!ok) {
                     halt()
                     events.failed(r, "Couldn't play the speech")
-                    return@onMain
+                    return@onLoop
                 }
                 nextToWrite = k + 1
                 feed()
@@ -280,13 +309,13 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         val r = run
         writer.execute {
             val ok = writeAll(t, ByteArray(frames * 2))
-            onMain {
-                if (run != r || track !== t) return@onMain
+            onLoop {
+                if (run != r || track !== t) return@onLoop
                 writing = false
                 if (!ok) {
                     halt()
                     events.failed(r, "Couldn't play the speech")
-                    return@onMain
+                    return@onLoop
                 }
                 feed()
             }
@@ -414,8 +443,8 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         if (wakeLock.isHeld) wakeLock.release()
     }
 
-    private fun onMain(action: () -> Unit) {
-        if (Looper.myLooper() == Looper.getMainLooper()) action() else main.post(action)
+    private fun onLoop(action: () -> Unit) {
+        if (Looper.myLooper() == thread.looper) action() else loop.post(action)
     }
 
     private companion object {
@@ -430,8 +459,12 @@ internal class SpeechAudio(context: Context, private val events: Events) {
         const val MIN_SILENCE_MS = 120L
         /** How much sound the track holds ahead of what's heard. */
         const val BUFFER_MS = 500
-        /** Below this much sound left in the track, with the next piece not ready, silence is added. */
-        const val FILL_BELOW_MS = 250
+        /**
+         * Below this much sound left in the track, with the next piece not ready, silence is
+         * added. Counted from the play position, so it includes what the system has already
+         * taken from the track for the speaker: the margin must cover that too.
+         */
+        const val FILL_BELOW_MS = 350
         /** Silence added each time (the poll looks again every [POLL_MS]). */
         const val FILL_MS = 200
         /** How long the writer waits for room in the track. */

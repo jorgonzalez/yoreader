@@ -9,6 +9,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import java.io.File
 import java.util.concurrent.Executors
@@ -119,6 +120,11 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
     private var written = 0L
     /** Times silence was written because the engine was behind (see [keepFed]). */
     private var fills = 0
+    /**
+     * Since when (uptime ms) the run has been waiting for a piece the engine hasn't made:
+     * from the start, and from the first silence [keepFed] adds; 0 while pieces come.
+     */
+    private var waitingSince = 0L
     private var lastOffset = -1
     /**
      * The run last started or stopped, set at once on the caller's thread: until [loop]
@@ -141,6 +147,7 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }
         this.run = run
+        waitingSince = SystemClock.uptimeMillis()
         this.parts = parts
         this.synthesize = synthesize
         wakeLock.acquire(WAKE_MS)
@@ -247,6 +254,7 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         val pcm = a.pcm ?: return
         val t = trackFor(a.sampleRate) ?: return
         writing = true
+        waitingSince = 0L
         a.startFrame = written
         written += a.frames
         a.pcm = null
@@ -302,6 +310,7 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         if (audio[nextToWrite]?.pcm != null) return
         if (written - head > trackRate.toLong() * FILL_BELOW_MS / 1000) return
         val frames = trackRate * FILL_MS / 1000
+        if (waitingSince == 0L) waitingSince = SystemClock.uptimeMillis()
         writing = true
         written += frames
         fills++
@@ -369,6 +378,7 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
     /** Follows the track's play position: the piece and word being heard, and the end of the run. */
     private val poll = object : Runnable {
         override fun run() {
+            if (gaveUp()) return
             val t = track
             if (t != null) {
                 val head = t.playbackHeadPosition.toLong() and 0xFFFFFFFFL
@@ -418,6 +428,21 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         }
     }
 
+    /**
+     * Ends the run if the engine has made nothing for [GIVE_UP_MS]: it stopped answering
+     * (seen in yolibro: a piece that never came, and silence added for half an hour). Left
+     * alone, the run would keep the output, the poll and the foreground service going,
+     * and the battery with them, until stopped by hand.
+     */
+    private fun gaveUp(): Boolean {
+        if (waitingSince == 0L || SystemClock.uptimeMillis() - waitingSince < GIVE_UP_MS) return false
+        Log.w(TAG, "No audio from the engine for piece $nextToWrite in ${GIVE_UP_MS / 1000} s: giving up")
+        val r = run
+        halt()
+        events.failed(r, "The voice stopped answering. Tap play to try again.")
+        return true
+    }
+
     private fun halt() {
         timers.removeCallbacksAndMessages(null)
         track?.let { t ->
@@ -439,6 +464,7 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         current = -1
         written = 0
         fills = 0
+        waitingSince = 0L
         lastOffset = -1
         if (wakeLock.isHeld) wakeLock.release()
     }
@@ -467,6 +493,8 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         const val FILL_BELOW_MS = 350
         /** Silence added each time (the poll looks again every [POLL_MS]). */
         const val FILL_MS = 200
+        /** How long to wait for a piece the engine hasn't made before giving up. */
+        const val GIVE_UP_MS = 20_000L
         /** How long the writer waits for room in the track. */
         const val WAIT_MS = 20L
         /** Held while speaking (renewed every piece), so pauses don't let the CPU sleep. */

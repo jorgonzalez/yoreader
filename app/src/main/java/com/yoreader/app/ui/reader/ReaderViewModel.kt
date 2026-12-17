@@ -115,10 +115,7 @@ class ReaderViewModel(
                         searchText = SearchText.forArticle(a.title, a.summary, result.html),
                     )
                     setShowFeedVersion(false)
-                    _messages.send(
-                        if (result.paywalled) "Cleaned up: the free part only (subscriber article)"
-                        else "Cleaned up: showing just the article"
-                    )
+                    _messages.send("Cleaned up: showing just the article")
                 }
                 is CleanResult.Failure -> _messages.send(result.message)
             }

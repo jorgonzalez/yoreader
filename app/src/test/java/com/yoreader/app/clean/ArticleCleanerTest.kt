@@ -353,26 +353,22 @@ class ArticleCleanerTest {
     """.trimIndent()
 
     @Test
-    fun subscriberOnlyArticlesShowTheFreePartAndANote() {
+    fun subscriberOnlyArticlesShowTheFreePartWithoutANote() {
         // elconfidencial.com: the whole text is sent inside a hidden element for subscribers.
         val page = subscriberPage(freePart, "<div id=\"news-body-cc\" hidden>$body<p>Texto solo para suscriptores.</p></div>")
         val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
-        assertTrue(result.paywalled)
         assertTrue("La Comisión Europea" in result.text)
-        assertTrue(result.text.endsWith(ArticleCleaner.PAYWALL_NOTE))
-        assertTrue(ArticleCleaner.PAYWALL_NOTE in result.html)
+        assertTrue(result.text.endsWith("por la recalificación."))
         // The held-back text isn't kept, not even hidden.
         assertFalse("suscriptores" in result.html)
         assertFalse("Párrafo número 1" in result.html)
     }
 
     @Test
-    fun subscribersGetTheWholeArticleWithoutANote() {
+    fun subscribersGetTheWholeArticle() {
         // Cleaned from a logged-in browser page: nothing hidden, the full text shows.
         val page = subscriberPage(freePart + body + body, "")
         val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
-        assertFalse(result.paywalled)
-        assertFalse(ArticleCleaner.PAYWALL_NOTE in result.text)
         assertTrue("Párrafo número 6" in result.text)
     }
 
@@ -381,12 +377,5 @@ class ArticleCleanerTest {
         val page = subscriberPage("", "<div hidden>$body</div>")
         val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia")
         assertEquals(CleanResult.Failure("This article is for subscribers only"), result)
-    }
-
-    @Test
-    fun freeArticlesAreNotMarkedAsPaywalled() {
-        val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
-        assertFalse(result.paywalled)
-        assertFalse(ArticleCleaner.PAYWALL_NOTE in result.text)
     }
 }

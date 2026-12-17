@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up keeps the article's subtitle (the line under the headline), which was
+  left out on sites such as El Confidencial and Cadena SER. It's shown in bold above
+  the text and read aloud.
+
 - Subscriber-only articles no longer end with "The rest of this article is for
   subscribers only": just the part anyone can read is shown and read aloud.
 

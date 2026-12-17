@@ -83,8 +83,8 @@ Everything below works and is in version 0.18.1.
   cookie notices, consent dialogs, small ad boxes, related-links boxes, app promos,
   audio/video players and login windows. Sites that block apps are cleaned from an
   invisible browser view instead. Subscriber-only articles show the part anyone can
-  read, ending with "The rest of this article is for subscribers only"; subscribers who
-  log in on the original page and clean it up there get the whole article.
+  read; subscribers who log in on the original page and clean it up there get the
+  whole article.
 - **Read aloud:** 15 languages (those with a voice on the phone, chosen in Options),
   detected per article, with a speed per language. The
   paragraph being read is highlighted and followed, and the minutes left are shown. Keeps reading with the screen

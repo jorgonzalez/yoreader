@@ -18,15 +18,9 @@ import java.net.UnknownHostException
 sealed interface CleanResult {
     /**
      * [html] keeps images and links for display; [text] is paragraphs separated by blank
-     * lines; [title] is the page's headline when Readability found one. [paywalled]: only
-     * the part a non-subscriber can read, ending with [ArticleCleaner.PAYWALL_NOTE].
+     * lines; [title] is the page's headline when Readability found one.
      */
-    data class Success(
-        val html: String,
-        val text: String,
-        val title: String? = null,
-        val paywalled: Boolean = false,
-    ) : CleanResult
+    data class Success(val html: String, val text: String, val title: String? = null) : CleanResult
     /** [blocked]: the site refused our download but may let a browser in. */
     data class Failure(val message: String, val blocked: Boolean = false) : CleanResult
 }
@@ -300,9 +294,6 @@ class ArticleCleaner(private val client: OkHttpClient) {
             }
         }
 
-        /** Ends the free part of a subscriber-only article. */
-        const val PAYWALL_NOTE = "The rest of this article is for subscribers only."
-
         /**
          * schema.org's mark for subscriber-only articles, in the page's JSON-LD:
          * `"isAccessibleForFree": false` (or "false"), as on elconfidencial.com.
@@ -316,26 +307,16 @@ class ArticleCleaner(private val client: OkHttpClient) {
         private const val HIDDEN = "[hidden], [style~=(?i)display\\s*:\\s*none], [style~=(?i)visibility\\s*:\\s*hidden]"
 
         /**
-         * Removes the hidden elements of a subscriber-only page and returns how much text
-         * they held. elconfidencial.com sends the whole article to everyone inside a
+         * Removes the hidden elements of a subscriber-only page. elconfidencial.com sends the whole article to everyone inside a
          * `hidden` element that only subscribers' pages show; Readability chose it (the
          * most text) and then nothing was left to read. Without it, Readability takes
-         * what non-subscribers see: the subtitle and first paragraph.
+         * what non-subscribers see: the first paragraph. Only that is shown, with no note
+         * about the rest.
          */
-        private fun removeHidden(document: Document): Int {
-            var chars = 0
-            for (e in document.select(HIDDEN)) {
-                if (e.parent() == null) continue
-                chars += e.text().length
-                e.remove()
-            }
-            return chars
+        private fun removeHidden(document: Document) {
+            document.select(HIDDEN).remove()
         }
 
-        /** Hidden text beyond this means the page held back the rest of the article. */
-        private const val HELD_BACK_CHARS = 500
-        /** A subscriber-only page with less visible text than this shows only its free part. */
-        private const val FULL_ARTICLE_CHARS = 1_500
         /** A free part can be short: a subtitle and a paragraph. */
         private const val MIN_FREE_PART_CHARS = 100
 
@@ -347,7 +328,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 val document = parse()
                 if (isBrowserCheck(document)) return CleanResult.Failure(BROWSERS_ONLY, blocked = true)
                 val subscriberOnly = isSubscriberOnly(document)
-                val heldBack = if (subscriberOnly) removeHidden(document) else 0
+                if (subscriberOnly) removeHidden(document)
                 removeConsentDialogs(document)
                 removeAdBoxes(document)
                 removeModals(document)
@@ -360,18 +341,10 @@ class ArticleCleaner(private val client: OkHttpClient) {
                     ?: return CleanResult.Failure("Couldn't find the article text on this page")
                 val text = Html.toParagraphs(html).joinToString("\n\n")
                 val title = article.title?.trim()?.takeIf { it.isNotEmpty() }
-                // A subscriber (cleaning the page as their browser shows it) gets everything:
-                // nothing hidden and a full-length text, so no note.
-                val paywalled = subscriberOnly && (heldBack >= HELD_BACK_CHARS || text.length < FULL_ARTICLE_CHARS)
                 when {
-                    paywalled && text.length >= MIN_FREE_PART_CHARS -> CleanResult.Success(
-                        html = "$html<p class=\"yr-paywall\"><em>$PAYWALL_NOTE</em></p>",
-                        text = "$text\n\n$PAYWALL_NOTE",
-                        title = title,
-                        paywalled = true,
-                    )
-                    paywalled -> CleanResult.Failure("This article is for subscribers only")
-                    text.length < MIN_TEXT_CHARS ->
+                    subscriberOnly && text.length < MIN_FREE_PART_CHARS ->
+                        CleanResult.Failure("This article is for subscribers only")
+                    !subscriberOnly && text.length < MIN_TEXT_CHARS ->
                         CleanResult.Failure("Couldn't find the article text on this page (paywall or consent page?)")
                     else -> CleanResult.Success(html, text, title)
                 }

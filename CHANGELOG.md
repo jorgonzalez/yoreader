@@ -7,6 +7,11 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud says energy units in words instead of spelling them: "kWh" is
+  "kilovatio hora" in Spanish, "kilowatt hour" in English, "Kilowattstunde" in German
+  (also MWh, GWh, TWh, and kW, MW, GW after a number; Spanish, English, German,
+  Italian, French, Portuguese and Dutch). From yolibro.
+
 - Clean up keeps the article's subtitle (the line under the headline), which was
   left out on sites such as El Confidencial and Cadena SER. It's shown in bold above
   the text and read aloud.

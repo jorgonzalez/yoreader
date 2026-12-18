@@ -303,6 +303,40 @@ class ArticleCleaner(private val client: OkHttpClient) {
             }
         }
 
+        /**
+         * The site's pointers to its own other stories (Xataka): a card with just a
+         * picture and title linking to one other page of the same site, and a closing
+         * line like "En Xataka | <another story>". Credit lines ("Imágenes | Mistral AI")
+         * link elsewhere, and links within sentences have text around them, so they stay.
+         */
+        private const val TEASER_MAX_CHARS = 300
+
+        private fun removeOwnSiteTeasers(document: Document, url: String) {
+            val host = url.toHttpUrlOrNull()?.host?.removePrefix("www.") ?: return
+            val here = pageKey(url)
+            fun otherOwnPage(a: Element): String? {
+                val key = pageKey(a.absUrl("href")) ?: return null
+                return key.takeIf { it.startsWith("$host/") && it != here }
+            }
+            for (e in document.select("div, aside, figure, section")) {
+                if (e.parent() == null || e.selectFirst("img") == null) continue
+                val text = e.text()
+                if (text.length >= TEASER_MAX_CHARS || e.selectFirst("p, h1") != null) continue
+                val targets = e.select("a[href]").map { otherOwnPage(it) }
+                if (targets.isEmpty() || targets.any { it == null } || targets.toSet().size != 1) continue
+                if (e.select("a").sumOf { it.text().length } >= text.length) e.remove()
+            }
+            for (p in document.select("p")) {
+                val links = p.select("a[href]")
+                if (links.size != 1 || otherOwnPage(links[0]) == null) continue
+                val before = p.text().substringBefore('|', "")
+                if (before.isBlank() || before.length > TEASER_LABEL_MAX_CHARS) continue
+                if (squash(p.text().substringAfter('|')) == squash(links[0].text())) p.remove()
+            }
+        }
+
+        private const val TEASER_LABEL_MAX_CHARS = 40
+
         private val ARTICLE_URL_ATTRIBUTES =
             setOf("data-permalink", "data-url", "data-href", "data-canonical", "data-link")
 
@@ -392,6 +426,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 removeModals(document)
                 removeRelatedBoxes(document)
                 removeOtherArticles(document, url)
+                removeOwnSiteTeasers(document, url)
                 removePromoBoxes(document)
                 keepLongShareElements(document)
                 unwrapPageForms(document)

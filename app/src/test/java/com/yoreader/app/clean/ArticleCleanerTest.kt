@@ -47,6 +47,42 @@ class ArticleCleanerTest {
     }
 
     @Test
+    fun dropsTheNextStoryLoadedBelowTheArticle() {
+        // As Univision's page is once loaded: the next story ("Más para leer") sits inside
+        // the article, longer than it, with its own address in data-permalink.
+        val own = (1..4).joinToString("") { "<p>El Senado votó hoy, párrafo $it, sobre los archivos con bastante detalle y contexto.</p>" }
+        val next = (1..12).joinToString("") { "<p>Los vehículos chinos, párrafo $it, quedarán prohibidos durante al menos quince años.</p>" }
+        val loaded = """
+            <html><head><title>El Senado anula el veto</title>
+            <link rel="canonical" href="https://www.univision.com/noticias/politica/el-senado-anula-el-veto/"></head>
+            <body><article class="progress-root"><header><h1>El Senado anula el veto</h1></header>
+            <div>$own</div>
+            <section aria-label="Artículos recomendados">
+              <article class="progress-item" data-permalink="https://www.univision.com/noticias/politica/vehiculos-chinos">
+                <span>Más para leer</span><h2>El Congreso prohíbe los vehículos chinos</h2><div>$next</div>
+              </article>
+            </section></article></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(loaded, "https://www.univision.com/noticias/politica/el-senado-anula-el-veto")
+        assertTrue(result is CleanResult.Success)
+        result as CleanResult.Success
+        assertTrue("El Senado votó hoy, párrafo 4" in result.text)
+        assertFalse("vehículos chinos" in result.text)
+    }
+
+    @Test
+    fun keepsAnArticleThatNamesThisPage() {
+        val body = (1..6).joinToString("") { "<p>Texto del artículo, párrafo $it, con frases suficientes para que cuente.</p>" }
+        val page = """
+            <html><head><title>Noticia</title><meta property="og:url" content="https://example.es/noticia"></head>
+            <body><article data-url="https://www.example.es/noticia/"><h2>Noticia</h2>$body</article></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(page, "https://example.es/noticia?utm_source=x")
+        assertTrue(result is CleanResult.Success)
+        assertTrue("párrafo 6" in (result as CleanResult.Success).text)
+    }
+
+    @Test
     fun cleansAPageAlreadyLoadedAsText() {
         // As read from the in-app browser: already text, so a charset in the page
         // (here a wrong one) must not change it.

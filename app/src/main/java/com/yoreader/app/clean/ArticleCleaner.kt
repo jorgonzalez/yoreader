@@ -5,6 +5,7 @@ import com.yoreader.app.fetch.await
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.dankito.readability4j.extended.Readability4JExtended
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jsoup.Jsoup
@@ -282,6 +283,36 @@ class ArticleCleaner(private val client: OkHttpClient) {
         }
 
         /**
+         * Other stories a page loads below its own as the reader scrolls (Univision's "Más
+         * para leer"): an `<article>` that names its own address in a data attribute
+         * (data-permalink, data-url…) that isn't this page's. Without this, Readability
+         * can pick the next story when it's longer than this one. The one holding the
+         * page's headline (`h1`) always stays.
+         */
+        private fun removeOtherArticles(document: Document, url: String) {
+            val here = setOfNotNull(
+                pageKey(url),
+                pageKey(document.selectFirst("link[rel=canonical]")?.absUrl("href")),
+                pageKey(document.selectFirst("meta[property=og:url]")?.absUrl("content")),
+            )
+            if (here.isEmpty()) return
+            for (e in document.select("article")) {
+                if (e.parent() == null || e.selectFirst("h1") != null) continue
+                val own = ARTICLE_URL_ATTRIBUTES.filter { e.hasAttr(it) }.mapNotNull { pageKey(e.absUrl(it)) }
+                if (own.isNotEmpty() && own.none { it in here }) e.remove()
+            }
+        }
+
+        private val ARTICLE_URL_ATTRIBUTES =
+            setOf("data-permalink", "data-url", "data-href", "data-canonical", "data-link")
+
+        /** The host (without "www.") and path (without a trailing "/") of [url]. */
+        private fun pageKey(url: String?): String? {
+            val u = url?.takeIf { it.isNotBlank() }?.toHttpUrlOrNull() ?: return null
+            return u.host.removePrefix("www.") + u.encodedPath.trimEnd('/')
+        }
+
+        /**
          * Promo boxes ("Descubre la nueva app de Cadena SER … Descargar", newsletter or
          * channel sign-ups): a short block whose link carries campaign tracking (utm_…).
          * Links in the article text are in long paragraphs, so they're never matched.
@@ -360,6 +391,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 removeAdBoxes(document)
                 removeModals(document)
                 removeRelatedBoxes(document)
+                removeOtherArticles(document, url)
                 removePromoBoxes(document)
                 keepLongShareElements(document)
                 unwrapPageForms(document)

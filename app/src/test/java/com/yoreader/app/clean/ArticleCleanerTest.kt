@@ -95,6 +95,35 @@ class ArticleCleanerTest {
     }
 
     @Test
+    fun dropsTheLabelledListOfTheSitesOtherStories() {
+        // As on Microsiervos: "Relacionados:" and a list of links to other stories.
+        // A list of sources elsewhere, or with text around the links, stays.
+        val body = (1..6).joinToString("") { "<p>El cohete Miura 5 avanza, párrafo $it, con frases suficientes para que cuente.</p>" }
+        val page = """
+            <html><head><title>Miura</title></head><body><article><h1>Miura</h1>$body
+            <p>Fuentes:</p>
+            <ul><li><a href="https://pldspace.com/noticia">Nota de PLD Space</a></li></ul>
+            <p>Lo que contamos:</p>
+            <ul><li>Antes, <a href="https://www.microsiervos.com/archivo/espacio/antes.html">la prueba</a> de 2025</li></ul>
+            <p>Relacionados:</p>
+            <ul>
+            <li><a href="https://www.microsiervos.com/archivo/espacio/miura-lento.html">El Miura 5 avanza lento</a></li>
+            <li><a href="https://www.microsiervos.com/archivo/espacio/otra.html">Otra historia del espacio</a></li>
+            </ul>
+            </article></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(page, "http://www.microsiervos.com/archivo/espacio/miura.html")
+        assertTrue(result is CleanResult.Success)
+        result as CleanResult.Success
+        assertTrue("párrafo 6" in result.text)
+        assertTrue("Nota de PLD Space" in result.text)
+        assertTrue("la prueba" in result.text)
+        assertFalse("Relacionados" in result.text)
+        assertFalse("avanza lento" in result.text)
+        assertFalse("Otra historia" in result.text)
+    }
+
+    @Test
     fun keepsAnArticleThatNamesThisPage() {
         val body = (1..6).joinToString("") { "<p>Texto del artículo, párrafo $it, con frases suficientes para que cuente.</p>" }
         val page = """

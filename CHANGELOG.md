@@ -7,6 +7,9 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up leaves out a site's pointers to its own other stories, such as Xataka's
+  picture card and closing "En Xataka | …" line.
+
 - Clean up no longer swaps the article for the next story that sites like Univision
   load below it as you scroll ("Más para leer"): stories that name another address
   are left out, so the longer one can't win.

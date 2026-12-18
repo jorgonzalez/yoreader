@@ -71,6 +71,30 @@ class ArticleCleanerTest {
     }
 
     @Test
+    fun dropsTheSitesTeasersForItsOtherStories() {
+        // As on Xataka: a card linking to another story of the site, and a closing
+        // "En Xataka | …" line. The credit line and links within sentences stay.
+        val body = (1..6).joinToString("") { "<p>Mistral presenta sus modelos, párrafo $it, con frases suficientes para que cuente.</p>" }
+        val page = """
+            <html><head><title>Mistral</title></head><body><article><h1>Mistral</h1>$body
+            <p>Como <a href="https://www.xataka.com/ia/otra">contamos en Xataka</a>, sigue la carrera.</p>
+            <div class="desvio"><div><a href="https://www.xataka.com/ia/widgets"><img src="https://i.blogs.es/w.jpg" alt="Widgets"></a></div>
+              <div><a href="https://www.xataka.com/ia/widgets">En Xataka</a><a href="https://www.xataka.com/ia/widgets">He creado widgets con Claude</a></div></div>
+            <p>Imágenes | <a href="https://mistral.ai">Mistral AI</a></p>
+            <p>En Xataka | <a href="https://www.xataka.com/ia/agentes">Así son los agentes de IA</a></p>
+            </article></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(page, "https://www.xataka.com/ia/mistral")
+        assertTrue(result is CleanResult.Success)
+        result as CleanResult.Success
+        assertTrue("párrafo 6" in result.text)
+        assertTrue("contamos en Xataka" in result.text)
+        assertTrue("Imágenes | Mistral AI" in result.text)
+        assertFalse("widgets" in result.html)
+        assertFalse("agentes de IA" in result.text)
+    }
+
+    @Test
     fun keepsAnArticleThatNamesThisPage() {
         val body = (1..6).joinToString("") { "<p>Texto del artículo, párrafo $it, con frases suficientes para que cuente.</p>" }
         val page = """

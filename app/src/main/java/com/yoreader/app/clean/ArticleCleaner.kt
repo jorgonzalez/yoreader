@@ -333,6 +333,25 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 if (before.isBlank() || before.length > TEASER_LABEL_MAX_CHARS) continue
                 if (squash(p.text().substringAfter('|')) == squash(links[0].text())) p.remove()
             }
+            // A list of just links to other stories of the site, with a short label like
+            // "Relacionados:" (Microsiervos): both go.
+            for (list in document.select("ul, ol")) {
+                if (list.parent() == null) continue
+                val items = list.children().filter { it.tagName() == "li" }
+                if (items.isEmpty() || items.size != list.children().size) continue
+                val allTeasers = items.all { li ->
+                    val links = li.select("a[href]")
+                    links.size == 1 && otherOwnPage(links[0]) != null &&
+                        squash(li.text()) == squash(links[0].text())
+                }
+                if (!allTeasers) continue
+                val label = list.previousElementSibling()
+                if (label == null || label.tagName() != "p" || label.children().isNotEmpty()) continue
+                val text = squash(label.text())
+                if (!text.endsWith(':') || text.length > TEASER_LABEL_MAX_CHARS) continue
+                label.remove()
+                list.remove()
+            }
         }
 
         private const val TEASER_LABEL_MAX_CHARS = 40

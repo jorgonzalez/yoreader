@@ -5,6 +5,12 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Clean up no longer swaps the article for the next story that sites like Univision
+  load below it as you scroll ("Más para leer"): stories that name another address
+  are left out, so the longer one can't win.
+
 ## 0.19.0 - 2026-12-17
 
 - Read aloud stops, with "The voice stopped answering. Tap play to try again.", when

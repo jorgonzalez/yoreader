@@ -7,6 +7,9 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up leaves out AS's empty "Noticias relacionadas" heading and its closing
+  "¡Lleva el deporte contigo! Descarga la App de AS…" paragraph.
+
 - Clean up leaves out the author bios that sites like La Vanguardia put under the
   article ("Redactor de la sección de Economía…").
 

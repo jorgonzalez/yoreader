@@ -84,10 +84,14 @@ class YoReaderApp : Application() {
         // screen off and shows the controls (notification, lock screen, headset).
         // Reading only starts from the app's own screens, so the app is in the
         // foreground then, as Android requires for starting such a service.
+        // Started whenever speech starts or goes on, not only when reading starts:
+        // Android stops the service while reading is paused for a while, and resuming
+        // without it left no lock-screen controls and muted audio in the background.
         appScope.launch(Dispatchers.Main) {
-            speaker.state.map { it.isActive }.distinctUntilChanged().collect { active ->
-                if (active) ReadAloudService.start(this@YoReaderApp)
-            }
+            speaker.state
+                .map { it.status == ArticleSpeaker.Status.PREPARING || it.status == ArticleSpeaker.Status.SPEAKING }
+                .distinctUntilChanged()
+                .collect { speaking -> if (speaking) ReadAloudService.start(this@YoReaderApp) }
         }
     }
 }

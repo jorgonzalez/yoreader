@@ -1,0 +1,3 @@
+- Clean up no longer swaps the article for the next story loaded below it (Univision)
+- Clean up leaves out a site's teasers for its own other stories (Xataka, Microsiervos)
+- Clean up leaves out author bios (La Vanguardia) and AS's empty related box and app promo

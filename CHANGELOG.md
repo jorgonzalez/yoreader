@@ -5,7 +5,7 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.19.1 - 2026-12-19
 
 - Clean up leaves out AS's empty "Noticias relacionadas" heading and its closing
   "¡Lleva el deporte contigo! Descarga la App de AS…" paragraph.

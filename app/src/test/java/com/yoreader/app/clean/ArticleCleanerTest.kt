@@ -116,6 +116,34 @@ class ArticleCleanerTest {
     }
 
     @Test
+    fun dropsTheEmptyRelatedBoxAndTheClosingAppPromo() {
+        // As on AS: a "Noticias relacionadas" box whose headlines load later, and a last
+        // paragraph promoting the app. A tracked link in the middle of the text stays.
+        val body = (1..6).joinToString("") { "<p>Los árbitros cobran más, párrafo $it, con frases suficientes para que cuente.</p>" }
+        val page = """
+            <html><head><title>Árbitros</title></head><body><article><h1>Árbitros</h1>$body
+            <section class="a_rel"><header><h2 class="a_rel_t">Noticias relacionadas</h2></header>
+            <div class="a_rel_b"><div class="s"></div><div class="s"></div></div></section>
+            <p>Lo cuenta <a href="https://example.com/informe?utm_source=web">un informe</a> de la Liga.</p>
+            <p>Los de la NBA ganan hasta medio millón de euros, y los de la NHL unos 450.000.</p>
+            <p><b>¡Lleva el deporte contigo! </b>Descarga la App de AS para recibir alertas al instante.
+            <a href="https://trackingcodes.prisamedia.com/as.html?utm_campaign=cierre_articulo&amp;utm_source=web">Descárgala aquí.</a>
+            <i>¿Además buscas licenciar contenido? Haz clic </i>
+            <a href="https://profesional.elpais.com/soluciones-sindicacion?utm_source=crosslinking">aquí</a></p>
+            </article></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(page, "https://as.com/futbol/primera/los-arbitros-mejor-pagados-f202612-n/")
+        assertTrue(result is CleanResult.Success)
+        result as CleanResult.Success
+        assertTrue("párrafo 6" in result.text)
+        assertTrue("un informe" in result.text)
+        assertTrue("medio millón" in result.text)
+        assertFalse("Noticias relacionadas" in result.text)
+        assertFalse("Lleva el deporte" in result.text)
+        assertFalse("licenciar" in result.text)
+    }
+
+    @Test
     fun dropsTheLabelledListOfTheSitesOtherStories() {
         // As on Microsiervos: "Relacionados:" and a list of links to other stories.
         // A list of sources elsewhere, or with text around the links, stays.

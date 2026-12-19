@@ -95,6 +95,27 @@ class ArticleCleanerTest {
     }
 
     @Test
+    fun dropsTheAuthorBios() {
+        // As on La Vanguardia: a bio box per author under the text.
+        val body = (1..6).joinToString("") { "<p>El impuesto a la banca, párrafo $it, con frases suficientes para que cuente.</p>" }
+        val page = """
+            <html><head><title>Impuesto</title></head><body><article><h1>Impuesto</h1>$body
+            <div class="content_component signature">
+            <div class="signature_author"><div class="author_details"><p class="author_name">Fernando H. Valls</p>
+            <a class="author_link" href="https://www.lavanguardia.com/autores/fernando-h-valls.html">Ver más artículos</a></div>
+            <p class="author_bio">Redactor de la sección de Economía de La Vanguardia en la redacción de Madrid.</p></div>
+            </div>
+            </article></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(page, "https://www.lavanguardia.com/economia/20261218/1/impuesto.html")
+        assertTrue(result is CleanResult.Success)
+        result as CleanResult.Success
+        assertTrue("párrafo 6" in result.text)
+        assertFalse("Redactor de la sección" in result.text)
+        assertFalse("Ver más artículos" in result.text)
+    }
+
+    @Test
     fun dropsTheLabelledListOfTheSitesOtherStories() {
         // As on Microsiervos: "Relacionados:" and a list of links to other stories.
         // A list of sources elsewhere, or with text around the links, stays.

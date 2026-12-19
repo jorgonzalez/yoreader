@@ -7,6 +7,9 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up leaves out the author bios that sites like La Vanguardia put under the
+  article ("Redactor de la sección de Economía…").
+
 - Clean up leaves out a site's pointers to its own other stories, such as Xataka's
   picture card and closing "En Xataka | …" line, and Microsiervos' "Relacionados:"
   list at the end.

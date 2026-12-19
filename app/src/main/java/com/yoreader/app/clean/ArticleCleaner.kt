@@ -380,6 +380,25 @@ class ArticleCleaner(private val client: OkHttpClient) {
         }
 
         /**
+         * A class or id that names an author's bio box ("author_bio", "author-box",
+         * "signature_author"). La Vanguardia ends each article with one per author
+         * ("Redactor de la sección de Economía…"), and Readability kept it as the last
+         * paragraphs.
+         */
+        private val AUTHOR_BIO_NAME = Regex(
+            "(?i)(?:^|[-_])(?:author|autor)[-_]?(?:bio|box|card|info|details)(?:$|[-_\\d])|^signature[-_]author$",
+        )
+        /** A photo, a name and a few lines; anything longer is kept. */
+        private const val AUTHOR_BIO_MAX_CHARS = 1_000
+
+        private fun removeAuthorBios(document: Document) {
+            for (e in document.select("[class], [id]")) {
+                if (e.tagName() == "body" || e.parent() == null || !named(e, AUTHOR_BIO_NAME)) continue
+                if (e.text().length < AUTHOR_BIO_MAX_CHARS && e.selectFirst("article") == null) e.remove()
+            }
+        }
+
+        /**
          * schema.org's mark for subscriber-only articles, in the page's JSON-LD:
          * `"isAccessibleForFree": false` (or "false"), as on elconfidencial.com.
          */
@@ -447,6 +466,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 removeOtherArticles(document, url)
                 removeOwnSiteTeasers(document, url)
                 removePromoBoxes(document)
+                removeAuthorBios(document)
                 keepLongShareElements(document)
                 unwrapPageForms(document)
                 val article = Readability4JExtended(url, document).parse()

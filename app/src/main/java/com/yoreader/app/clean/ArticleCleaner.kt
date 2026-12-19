@@ -257,6 +257,8 @@ class ArticleCleaner(private val client: OkHttpClient) {
         )
         /** Related boxes are a heading and a few headlines; anything longer is kept. */
         private const val RELATED_MAX_CHARS = 800
+        /** A box with no more text than its heading ("Noticias relacionadas") is an empty one. */
+        private const val RELATED_HEADING_ONLY_CHARS = 40
         /** Share of a related box's text that is links (the headlines). */
         private const val RELATED_LINK_SHARE = 0.6
 
@@ -278,7 +280,8 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 if (!isAside && !RELATED_HEADING.containsMatchIn(text)) continue
                 if (e.selectFirst("article") != null) continue
                 val links = e.select("a").sumOf { it.text().length }
-                if (links >= text.length * RELATED_LINK_SHARE) e.remove()
+                // Or just the heading: AS fills in its headlines later, with scripts.
+                if (links >= text.length * RELATED_LINK_SHARE || (!isAside && text.length <= RELATED_HEADING_ONLY_CHARS)) e.remove()
             }
         }
 
@@ -372,10 +375,23 @@ class ArticleCleaner(private val client: OkHttpClient) {
          */
         private const val PROMO_MAX_CHARS = 200
 
+        /**
+         * A closing paragraph whose links all carry campaign tracking: AS ends each
+         * article with "¡Lleva el deporte contigo! Descarga la App de AS…". Only the last
+         * paragraph, so a link in the middle of the text is never taken for one.
+         */
+        private const val PROMO_PARAGRAPH_MAX_CHARS = 300
+
         private fun removePromoBoxes(document: Document) {
             for (e in document.select("section, aside, div")) {
                 if (e.parent() == null || e.text().length >= PROMO_MAX_CHARS) continue
                 if (e.select("a[href*=utm_campaign], a[href*=utm_source]").isNotEmpty()) e.remove()
+            }
+            for (p in document.select("p")) {
+                if (p.parent() == null || p.text().length >= PROMO_PARAGRAPH_MAX_CHARS) continue
+                if (p.nextElementSiblings().any { it.tagName() == "p" }) continue
+                val links = p.select("a[href]")
+                if (links.isNotEmpty() && links.all { "utm_campaign" in it.attr("href") || "utm_source" in it.attr("href") }) p.remove()
             }
         }
 

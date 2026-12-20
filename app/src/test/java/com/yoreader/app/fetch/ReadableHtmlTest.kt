@@ -62,6 +62,24 @@ class ReadableHtmlTest {
     }
 
     @Test
+    fun wrapsLooseTextInContainersThatHoldBlocks() {
+        // La Voz de Galicia: a heading inside a <p> leaves the date after it loose in
+        // the article's container, which must not become that paragraph's element.
+        val r = Html.readable(
+            "<div class=page><div><div><span>Pie de foto</span></div>" +
+                "<p><h3>Subtítulo</h3><span><strong>20 dic 2026</strong> . Actualizado</span></p>" +
+                "<p>Uno.</p><p>Dos.</p></div></div>",
+            firstIndex = 1,
+        )
+        assertEquals(listOf("Pie de foto", "Subtítulo", "20 dic 2026 . Actualizado", "Uno.", "Dos."), r.paragraphs)
+        val doc = Jsoup.parseBodyFragment(r.html)
+        val holders = doc.select("[${Html.PARAGRAPH_ATTR}]")
+        assertEquals(listOf("1", "2", "3", "4", "5"), holders.map { it.attr(Html.PARAGRAPH_ATTR) })
+        assertTrue(holders.none { it.select("p, h3").size > 1 })
+        assertEquals("p", holders[2].tagName())
+    }
+
+    @Test
     fun leavesTextInsideBlocksAlone() {
         val r = Html.readable("<div>Uno\n\nsigue</div>")
         assertEquals(listOf("Uno sigue"), r.paragraphs)

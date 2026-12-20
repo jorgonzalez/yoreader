@@ -5,6 +5,12 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Following the reading no longer jumps to the top of the article and back on some
+  pages, such as La Voz de Galicia's cleaned articles: a line loose in the article's
+  container (there, the date under the subtitle) now gets a paragraph of its own.
+
 ## 0.19.1 - 2026-12-19
 
 - Clean up leaves out AS's empty "Noticias relacionadas" heading and its closing

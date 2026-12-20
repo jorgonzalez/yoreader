@@ -92,6 +92,13 @@ object Html {
         val body = Jsoup.parseBodyFragment(html).body()
         removeScripts(body)
         wrapLooseText(body)
+        // Same inside containers that also hold blocks: La Voz de Galicia's cleaned
+        // articles have "<p><h3>…</h3><span>date</span></p>", which the parser turns into
+        // a date loose in the article's container. Its paragraph was the container, so
+        // following jumped to the top of the article and back.
+        body.select(MIXED_CONTAINERS)
+            .filter { c -> c.children().any { it.isBlock } }
+            .forEach { wrapLooseText(it) }
         val skipped = body.select(SKIPPED).toHashSet()
         val paragraphs = mutableListOf<String>()
         val current = StringBuilder()
@@ -137,8 +144,11 @@ object Html {
         return Readable(body.html(), paragraphs)
     }
 
+    /** Containers whose loose text gets its own `<p>` when they also hold blocks. */
+    private const val MIXED_CONTAINERS = "div, section, article, main, header, footer, blockquote"
+
     /**
-     * Wraps text that sits directly in the body (outside any block, e.g. Slashdot's feed
+     * Wraps text that sits directly in [body] (outside any block, e.g. Slashdot's feed
      * summaries: plain text with blank lines between paragraphs) in `<p>` elements, one
      * per paragraph, so each has an element on screen that following can highlight.
      */

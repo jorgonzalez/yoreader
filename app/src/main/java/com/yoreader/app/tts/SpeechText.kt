@@ -105,6 +105,8 @@ object SpeechText {
      * For a Spanish voice ([language] "es…"), three-letter ones made of consonant, vowel,
      * consonant ("PAC", "PIB", "VOX") become a word with an accent ("Pác"), or the voice
      * takes them for English; "SOS", "VIH" and Roman numerals ("XIV") stay as they are.
+     * Three-letter ones made of vowel, consonant, vowel ("UCO", "IVA", "UCI") become
+     * "Uco", "Iva", "Uci", except "USA", which stays spelled.
      * The dot after an initial ("George W. Bush") is dropped, so there's no pause there,
      * and "[...]" / "(…)" marks of cut text are left out.
      */
@@ -118,6 +120,10 @@ object SpeechText {
                 val w = m.value
                 if (w == "SOS" || w.all { it in ROMAN }) w else withSpanishAccent(w[0] + w.substring(1).lowercase())
             }
+            out = SPANISH_VOWEL_WORD.replace(out) { m ->
+                val w = m.value
+                if (w == "USA") w else w[0] + w.substring(1).lowercase()
+            }
         }
         return out.replace(INITIAL_DOT, " ").replace(CUT_MARK) { " ".repeat(it.value.length) }
     }
@@ -127,6 +133,25 @@ object SpeechText {
      * silent H ("PAC", not "VIH"). From yolibro #81.
      */
     private val SPANISH_SHORT_WORD = Regex("(?<![\\p{L}\\p{N}])[B-DF-HJ-NP-TV-Z][AEIOU][B-DF-GJ-NP-TV-Z](?![\\p{L}\\p{N}])")
+
+    /**
+     * A Spanish three-letter acronym read as a word: vowel, consonant, vowel ("UCO",
+     * "IVA", "ONU"). Ending in a vowel, the stress falls on the first one, as said.
+     */
+    private val SPANISH_VOWEL_WORD = Regex("(?<![\\p{L}\\p{N}])[AEIOU][B-DF-GJ-NP-TV-Z][AEIOU](?![\\p{L}\\p{N}])")
+
+    /**
+     * Spanish acronyms said as a word that the rules above can't tell from spelled ones,
+     * respelled the way they sound: "CSIC" is "ce-sic".
+     */
+    private val SPANISH_ACRONYMS = mapOf("CSIC" to "Cesic")
+
+    private val SPANISH_ACRONYM = Regex("(?<![\\p{L}\\p{N}])(${SPANISH_ACRONYMS.keys.joinToString("|")})(?![\\p{L}\\p{N}])")
+
+    /** [SPANISH_ACRONYMS] in [text] for a Spanish voice, as ranges of [text] and their respelling. */
+    private fun spanishAcronyms(text: String, language: String): List<Pair<IntRange, String>> =
+        if (language.substringBefore('-') != "es") emptyList()
+        else SPANISH_ACRONYM.findAll(text).map { it.range to SPANISH_ACRONYMS.getValue(it.value) }.toList()
 
     /** Letters of Roman numerals: "XIV", "XIX", "MIL" are numbers the voice already reads. */
     private const val ROMAN = "IVXLCDM"
@@ -151,12 +176,13 @@ object SpeechText {
 
     /**
      * [text] as handed to the voice in [language] (a voice id such as "es" or "pt-BR"):
-     * [forVoice], with energy units said in words ([unitWords]) and Italian names
-     * spelled the way they sound ([ItalianNames]), and the way back to [text]'s offsets
+     * [forVoice], with energy units said in words ([unitWords]), Italian names
+     * spelled the way they sound ([ItalianNames]) and some Spanish acronyms said as a
+     * word ([spanishAcronyms]), and the way back to [text]'s offsets
      * for the highlight and following.
      */
     fun spoken(text: String, language: String): Spoken =
-        respell(forVoice(text, language), unitWords(text, language) + ItalianNames.respellings(text, language))
+        respell(forVoice(text, language), unitWords(text, language) + ItalianNames.respellings(text, language) + spanishAcronyms(text, language))
 
     /** kWh, MWh, GWh, TWh (any case of k, w, h); kW, MW, GW only after a number. */
     private val ENERGY_UNIT = Regex("(?<![\\p{L}\\p{N}])([kKMGT])([wW][hH]|W)(?![\\p{L}\\p{N}])")

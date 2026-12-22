@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- The Spanish voice says more acronyms as a word instead of spelling them out:
+  three-letter ones made of vowel, consonant, vowel ("UCO", "IVA", "UCI") and "CSIC"
+  ("ce-sic"). "USA" is still spelled.
+
 - Following the reading no longer jumps to the top of the article and back on some
   pages, such as La Voz de Galicia's cleaned articles: a line loose in the article's
   container (there, the date under the subtitle) now gets a paragraph of its own.

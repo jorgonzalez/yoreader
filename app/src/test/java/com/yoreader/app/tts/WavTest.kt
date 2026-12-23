@@ -53,4 +53,15 @@ class WavTest {
         assertNull(Wav.format("not a wav at all".toByteArray()))
         assertNull(Wav.withSilenceFirst(ByteArray(0), 100))
     }
+
+    @Test
+    fun quietFramesAtEachEnd() {
+        // 3 quiet, 2 loud (one negative), 4 quiet (a soft hum under the threshold).
+        val samples = shortArrayOf(0, 10, -20, 9000, -9000, 100, -100, 0, 499)
+        val bytes = wav(1000, samples)
+        assertEquals(3, Wav.quietFrames(bytes, fromEnd = false))
+        assertEquals(4, Wav.quietFrames(bytes, fromEnd = true))
+        assertEquals(3, Wav.quietFrames(wav(1000, shortArrayOf(0, 0, 0)), fromEnd = true)) // all quiet
+        assertEquals(0, Wav.quietFrames(ByteArray(10), fromEnd = false)) // not a WAV
+    }
 }

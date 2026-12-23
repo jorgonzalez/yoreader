@@ -58,4 +58,25 @@ internal object Wav {
     }
 
     fun silenceFrames(sampleRate: Int, ms: Long): Int = (sampleRate * ms / 1000).toInt()
+
+    /**
+     * How many frames of near-silence (below [threshold] of 32767) a 16-bit mono WAV
+     * starts with, or ends with if [fromEnd]: the voice's own pause there. 0 if not PCM.
+     */
+    fun quietFrames(bytes: ByteArray, fromEnd: Boolean, threshold: Int = QUIET): Int {
+        val f = format(bytes) ?: return 0
+        if (f.bitsPerSample != 16 || f.channels != 1) return 0
+        val n = f.dataSize / 2
+        fun loud(i: Int): Boolean {
+            val at = f.dataStart + 2 * i
+            val sample = ((bytes[at].toInt() and 0xff) or (bytes[at + 1].toInt() shl 8)).toShort().toInt()
+            return kotlin.math.abs(sample) >= threshold
+        }
+        var quiet = 0
+        while (quiet < n && !loud(if (fromEnd) n - 1 - quiet else quiet)) quiet++
+        return quiet
+    }
+
+    /** Below this a sample counts as silence (about -36 dB): the voices' pauses hum well under it. */
+    private const val QUIET = 500
 }

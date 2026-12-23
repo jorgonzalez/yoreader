@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud: the pauses around a quote are always the same length (a little longer
+  than before, more after a quote that ends a sentence); they changed with the
+  punctuation, and "¿Y si llueve?»." ran into the next words. From yolibro.
+
 - Read aloud keeps its lock-screen and notification controls after a long pause.
   Android takes the controls away from a player paused for a couple of minutes, and
   reading that went on after that had none, and was muted once you left the app.

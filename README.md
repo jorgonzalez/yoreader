@@ -94,7 +94,7 @@ Everything below works and is in version 0.19.1.
   Quoted words are read in a slightly higher voice, with a short pause around them.
   Blanks and lines drawn with underscores ("____") aren't read out.
   Units like "kWh" are said in words, well-known Italian names ("Giorgia") the Italian
-  way in Spanish and German, and Spanish acronyms that read like a word ("PAC") as one.
+  way in Spanish and German, and Spanish acronyms that read like a word ("PAC", "UCO", "CSIC") as one.
   If the phone's voice stops answering, reading stops after 20 seconds and says so.
   Tap a paragraph to read aloud from it (or to jump there while listening).
 - **Sharing:** Share sends the title and link to any app (WhatsApp, Signal, email…).

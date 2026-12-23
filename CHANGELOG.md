@@ -7,6 +7,9 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- The Spanish voice no longer says "hachazos" or "hacha" with a "j" sound ("jachazos"):
+  their h is silent. "Hachís" is still said with it, as it should be.
+
 - The Spanish voice says more acronyms as a word instead of spelling them out:
   three-letter ones made of vowel, consonant, vowel ("UCO", "IVA", "UCI") and "CSIC"
   ("ce-sic"). "USA" is still spelled.

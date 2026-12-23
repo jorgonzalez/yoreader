@@ -19,6 +19,7 @@ import android.os.PowerManager
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -94,7 +95,7 @@ class ReadAloudService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Must go to the foreground right away, whatever the action.
-        render(speaker.state.value, speaker.rate.value)
+        render(speaker.state.value, speaker.rate.value, started = true)
         when (intent?.action) {
             ACTION_PAUSE -> userPause()
             ACTION_RESUME -> userResume()
@@ -113,11 +114,12 @@ class ReadAloudService : Service() {
         speaker.resume()
     }
 
-    private fun render(s: ArticleSpeaker.State, rate: Float) {
+    /** [started]: called for a start request, which Android wants answered with startForeground(). */
+    private fun render(s: ArticleSpeaker.State, rate: Float, started: Boolean = false) {
         if (!s.isActive) {
             // Android requires startForeground() after startForegroundService(), even if
             // reading already ended in the meantime.
-            if (!inForeground) goForeground(placeholder())
+            if (!inForeground || started) goForeground(placeholder())
             finish()
             return
         }
@@ -186,7 +188,10 @@ class ReadAloudService : Service() {
             )
             .build()
 
-        if (!inForeground) {
+        // While speaking, (re)claim the foreground every time: Android takes it away
+        // from a media service that stays paused (on Android 17, after 2 minutes), and
+        // without it the lock-screen card goes and background audio is muted.
+        if (!inForeground || speaking || started) {
             goForeground(notification)
         } else {
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification)
@@ -194,15 +199,21 @@ class ReadAloudService : Service() {
     }
 
     private fun goForeground(notification: android.app.Notification) {
-        ServiceCompat.startForeground(
-            this, NOTIFICATION_ID, notification,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-            } else {
-                0
-            },
-        )
-        inForeground = true
+        try {
+            ServiceCompat.startForeground(
+                this, NOTIFICATION_ID, notification,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                } else {
+                    0
+                },
+            )
+            inForeground = true
+        } catch (e: IllegalStateException) {
+            // Not allowed from the background (Android 12+): show the controls anyway.
+            Log.w(TAG, "Couldn't go to the foreground", e)
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification)
+        }
     }
 
     private fun placeholder() = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -352,6 +363,7 @@ class ReadAloudService : Service() {
     )
 
     companion object {
+        private const val TAG = "ReadAloudService"
         private const val CHANNEL_ID = "read_aloud"
         private const val NOTIFICATION_ID = 1
         private const val ACTION_PAUSE = "com.yoreader.app.tts.PAUSE"
@@ -360,9 +372,14 @@ class ReadAloudService : Service() {
         /** Safety net: a very long article at slow speed still fits in this. */
         private const val MAX_WAKE_MS = 3 * 60 * 60 * 1000L
 
-        /** Starts the service; call when reading starts (the app is in the foreground then). */
+        /** Starts the service; call when speech starts (the app is in the foreground then). */
         fun start(context: Context) {
-            ContextCompat.startForegroundService(context, Intent(context, ReadAloudService::class.java))
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, ReadAloudService::class.java))
+            } catch (e: IllegalStateException) {
+                // Not allowed from the background (Android 12+); nothing to show then.
+                Log.w(TAG, "Couldn't start the read-aloud service", e)
+            }
         }
     }
 }

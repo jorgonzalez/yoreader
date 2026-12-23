@@ -148,10 +148,26 @@ object SpeechText {
 
     private val SPANISH_ACRONYM = Regex("(?<![\\p{L}\\p{N}])(${SPANISH_ACRONYMS.keys.joinToString("|")})(?![\\p{L}\\p{N}])")
 
-    /** [SPANISH_ACRONYMS] in [text] for a Spanish voice, as ranges of [text] and their respelling. */
-    private fun spanishAcronyms(text: String, language: String): List<Pair<IntRange, String>> =
-        if (language.substringBefore('-') != "es") emptyList()
-        else SPANISH_ACRONYM.findAll(text).map { it.range to SPANISH_ACRONYMS.getValue(it.value) }.toList()
+    /**
+     * Words starting with "hach" ("hacha", "hachazos"), whose h the Spanish voice says
+     * like a j ("jachazos"), as it rightly does in "hachís". Not "hachís" and its forms.
+     */
+    private val SPANISH_HACH = Regex("(?<![\\p{L}\\p{N}])[Hh](?=[Aa][Cc][Hh])(?![Aa][Cc][Hh][IiÍí][Ss])(?=\\p{L}+(?![\\p{L}\\p{N}]))")
+
+    /**
+     * Respellings for a Spanish voice, as ranges of [text] and their replacement:
+     * [SPANISH_ACRONYMS], and the silent h of [SPANISH_HACH] left out ("Hachazos" →
+     * "Achazos").
+     */
+    private fun spanishRespellings(text: String, language: String): List<Pair<IntRange, String>> {
+        if (language.substringBefore('-') != "es") return emptyList()
+        val acronyms = SPANISH_ACRONYM.findAll(text).map { it.range to SPANISH_ACRONYMS.getValue(it.value) }
+        val silentH = SPANISH_HACH.findAll(text).map { m ->
+            val next = text[m.range.first + 1]
+            (m.range.first..m.range.first + 1) to if (m.value == "H") next.uppercase() else next.toString()
+        }
+        return (acronyms + silentH).toList()
+    }
 
     /** Letters of Roman numerals: "XIV", "XIX", "MIL" are numbers the voice already reads. */
     private const val ROMAN = "IVXLCDM"
@@ -177,12 +193,12 @@ object SpeechText {
     /**
      * [text] as handed to the voice in [language] (a voice id such as "es" or "pt-BR"):
      * [forVoice], with energy units said in words ([unitWords]), Italian names
-     * spelled the way they sound ([ItalianNames]) and some Spanish acronyms said as a
-     * word ([spanishAcronyms]), and the way back to [text]'s offsets
+     * spelled the way they sound ([ItalianNames]) and Spanish respellings
+     * ([spanishRespellings]: acronyms said as a word, a silent h), and the way back to [text]'s offsets
      * for the highlight and following.
      */
     fun spoken(text: String, language: String): Spoken =
-        respell(forVoice(text, language), unitWords(text, language) + ItalianNames.respellings(text, language) + spanishAcronyms(text, language))
+        respell(forVoice(text, language), unitWords(text, language) + ItalianNames.respellings(text, language) + spanishRespellings(text, language))
 
     /** kWh, MWh, GWh, TWh (any case of k, w, h); kW, MW, GW only after a number. */
     private val ENERGY_UNIT = Regex("(?<![\\p{L}\\p{N}])([kKMGT])([wW][hH]|W)(?![\\p{L}\\p{N}])")

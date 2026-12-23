@@ -276,4 +276,16 @@ class SpeechTextTest {
         assertEquals("the PAC and the GOP", SpeechText.spoken("the PAC and the GOP", "en").text)
         assertEquals("the UCO and the CSIC", SpeechText.spoken("the UCO and the CSIC", "en").text)
     }
+
+    @Test
+    fun spanishHachIsSaidWithASilentH() {
+        val text = "Hachazos, a hachazos con el hacha; HACHA. El hachís no."
+        val spoken = SpeechText.spoken(text, "es")
+        assertEquals("Achazos, a achazos con el acha; Acha. El hachís no.", spoken.text)
+        assertEquals(text.indexOf("hacha;"), spoken.original(spoken.text.indexOf("acha;")))
+        assertEquals(text.indexOf("El hachís"), spoken.original(spoken.text.indexOf("El hachís")))
+        // Other languages, and words with "hach" inside, are left alone.
+        assertEquals("the hachazos", SpeechText.spoken("the hachazos", "en").text)
+        assertEquals("muchacha", SpeechText.spoken("muchacha", "es").text)
+    }
 }

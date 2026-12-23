@@ -54,7 +54,10 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
      * A piece of chunk [index] starting at character [from] of it; [text] is what the
      * engine reads, at voice [pitch] (1 = normal), followed by [pauseAfterMs] of silence.
      * [original] turns an offset in [text] into one from [from] in the chunk, for text
-     * the voice gets respelled ("kWh" in words).
+     * the voice gets respelled ("kWh" in words). [gapBeforeMs]: the whole pause from
+     * the last sound of the piece before to this one's first, the voice's own silence
+     * at both ends included, so it's the same whatever the voice leaves; null: the
+     * piece before's [pauseAfterMs] (at least [MIN_SILENCE_MS]) on top of the voice's.
      */
     class Part(
         val index: Int,
@@ -63,11 +66,12 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         val pauseAfterMs: Long,
         val pitch: Float = 1f,
         val original: (Int) -> Int = { it },
+        val gapBeforeMs: Long? = null,
     ) {
         fun id(run: Int) = "$run:$index:$from"
     }
 
-    private class Audio(val file: File, val silenceMs: Long) {
+    private class Audio(val file: File, @Volatile var silenceMs: Long) {
         var sampleRate = 0
         /** The engine's word marks, as it gives them: (start, frame). */
         val marks = ArrayList<Pair<Int, Int>>()
@@ -178,6 +182,8 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         val a = audio[k] ?: return@onLoop
         val marks = ArrayList(a.marks)
         val length = parts[k].text.length
+        val gapBefore = if (k == 0) null else parts[k].gapBeforeMs
+        val trimTail = parts.getOrNull(k + 1)?.gapBeforeMs != null
         background.execute {
             // Read the file, put the pause in front of the speech, and check the word marks.
             var pcm: ByteArray? = null
@@ -189,8 +195,17 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
                 val f = Wav.format(bytes)
                 if (f != null && f.channels == 1 && f.bitsPerSample == 16) {
                     rate = f.sampleRate
+                    // An exact pause before this piece: what the voice left at its start
+                    // counts, and the piece before kept only [KEEP_TAIL_MS] of its own.
+                    gapBefore?.let { gap ->
+                        val leadMs = Wav.quietFrames(bytes, fromEnd = false) * 1000L / rate
+                        a.silenceMs = (gap - KEEP_TAIL_MS - leadMs).coerceAtLeast(0)
+                    }
+                    // The piece after has an exact pause: drop this one's trailing silence.
+                    val cut = if (!trimTail) 0 else
+                        (Wav.quietFrames(bytes, fromEnd = true) - Wav.silenceFrames(rate, KEEP_TAIL_MS)).coerceAtLeast(0)
                     val padded = Wav.withSilenceFirst(bytes, a.silenceMs)
-                    if (padded != null) pcm = padded.copyOfRange(44, padded.size)
+                    if (padded != null) pcm = padded.copyOfRange(44, padded.size - cut * 2)
                     val shift = Wav.silenceFrames(rate, a.silenceMs)
                     words = SpeechMarks.words(marks, length, rate, f.frames.toLong())?.map { (frame, offset) -> frame + shift to offset }
                 } else {
@@ -483,6 +498,8 @@ internal class SpeechAudio(context: Context, private val listener: Events) {
         const val LEAD_IN_MS = 250L
         /** The least silence before each later piece. */
         const val MIN_SILENCE_MS = 120L
+        /** The voice's silence kept after a piece followed by an exact pause, so its last sound fades naturally. */
+        const val KEEP_TAIL_MS = 30L
         /** How much sound the track holds ahead of what's heard. */
         const val BUFFER_MS = 500
         /**

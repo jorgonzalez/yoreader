@@ -288,4 +288,22 @@ class SpeechTextTest {
         assertEquals("the hachazos", SpeechText.spoken("the hachazos", "en").text)
         assertEquals("muchacha", SpeechText.spoken("muchacha", "es").text)
     }
+
+    @Test
+    fun pausesAroundQuotesInsideAParagraph() {
+        // From yolibro #89.
+        val before = SpeechText.QUOTE_GAP_BEFORE_MS
+        val sentence = SpeechText.QUOTE_GAP_AFTER_SENTENCE_MS
+        val goesOn = SpeechText.QUOTE_GAP_AFTER_MS
+        // Before a quote.
+        assertEquals(before, SpeechText.quoteGap(false, "y preguntó: ", 0, true))
+        // After one that ends a sentence, whatever the punctuation; after one inside a sentence.
+        assertEquals(sentence, SpeechText.quoteGap(true, "«Mañana salimos, así que dormid pronto».", 0, false))
+        assertEquals(sentence, SpeechText.quoteGap(true, "«¿Y si llueve?».", 0, false))
+        assertEquals(sentence, SpeechText.quoteGap(true, "“Run!” ", 0, false))
+        assertEquals(goesOn, SpeechText.quoteGap(true, "“el Breve”", 0, false))
+        // A paragraph's own pause, or two pieces of the same kind: no exact gap.
+        assertEquals(null, SpeechText.quoteGap(false, "dijo: ", 800, true))
+        assertEquals(null, SpeechText.quoteGap(false, "Uno. ", 0, false))
+    }
 }

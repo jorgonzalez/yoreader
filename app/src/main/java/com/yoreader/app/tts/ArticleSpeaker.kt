@@ -434,7 +434,10 @@ class ArticleSpeaker(
      * [runs] as parts for the engine, in the words the voice gets ([SpeechText.spoken]),
      * which may differ in length from the text on screen. Quotes are read a little higher ([QUOTE_PITCH]),
      * with a short pause ([QUOTE_PAUSE_MS]) before and after them, so they stand out
-     * from the text around them as when a person reads aloud.
+     * from the text around them as when a person reads aloud. Inside a paragraph (the
+     * same chunk), the pauses around a quote are set as a whole ([SpeechText.quoteGap]),
+     * the voice's own silence included: it varies with the punctuation (almost none
+     * after "?»."), so the pauses did too.
      */
     private fun withQuoteVoice(runs: List<Run>): List<SpeechAudio.Part> =
         runs.mapIndexed { k, r ->
@@ -445,6 +448,9 @@ class ArticleSpeaker(
                 pauseAfterMs = if (r.quoted || nextQuoted) QUOTE_PAUSE_MS else 0L,
                 pitch = if (r.quoted) QUOTE_PITCH else 1f,
                 original = spoken::original,
+                gapBeforeMs = runs.getOrNull(k - 1)?.let { p ->
+                    SpeechText.quoteGap(p.quoted, p.text, if (p.index == r.index) 0L else 1L, r.quoted)
+                },
             )
         }
 

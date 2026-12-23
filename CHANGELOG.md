@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud keeps its lock-screen and notification controls after a long pause.
+  Android takes the controls away from a player paused for a couple of minutes, and
+  reading that went on after that had none, and was muted once you left the app.
+
 - The Spanish voice no longer says "hachazos" or "hacha" with a "j" sound ("jachazos"):
   their h is silent. "Hachís" is still said with it, as it should be.
 

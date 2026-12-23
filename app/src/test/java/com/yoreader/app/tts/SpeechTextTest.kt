@@ -261,12 +261,31 @@ class SpeechTextTest {
     fun spanishThreeLetterAcronymsMadeLikeAWordAreSaid() {
         // From yolibro #81.
         assertEquals(
-            "La Pác, el Píb, el Níf, la USA, el VIH, un SOS, la ONU y la DGT.",
+            "La Pác, el Píb, el Níf, la USA, el VIH, un SOS, la Onu y la DGT.",
             SpeechText.spoken("La PAC, el PIB, el NIF, la USA, el VIH, un SOS, la ONU y la DGT.", "es").text,
         )
         // Roman numerals stay numbers; same length, so offsets don't move.
         assertEquals("Luis XIV, siglo XIX, Vóx.", SpeechText.forVoice("Luis XIV, siglo XIX, VOX.", "es-ES"))
+        // Vowel, consonant, vowel; and the CSIC, respelled.
+        val text = "La Cúp, la Uco, el Cesic, el Iva, la Uci y la OMS."
+        val spoken = SpeechText.spoken("La CUP, la UCO, el CSIC, el IVA, la UCI y la OMS.", "es")
+        assertEquals(text, spoken.text)
+        assertEquals("La CUP, la UCO, el ".length, spoken.original(spoken.text.indexOf("Cesic")))
+        assertEquals("La CUP, la UCO, el CSIC, el ".length, spoken.original(spoken.text.indexOf("Iva")))
         // Other languages keep spelling them ("the PAC").
         assertEquals("the PAC and the GOP", SpeechText.spoken("the PAC and the GOP", "en").text)
+        assertEquals("the UCO and the CSIC", SpeechText.spoken("the UCO and the CSIC", "en").text)
+    }
+
+    @Test
+    fun spanishHachIsSaidWithASilentH() {
+        val text = "Hachazos, a hachazos con el hacha; HACHA. El hachís no."
+        val spoken = SpeechText.spoken(text, "es")
+        assertEquals("Achazos, a achazos con el acha; Acha. El hachís no.", spoken.text)
+        assertEquals(text.indexOf("hacha;"), spoken.original(spoken.text.indexOf("acha;")))
+        assertEquals(text.indexOf("El hachís"), spoken.original(spoken.text.indexOf("El hachís")))
+        // Other languages, and words with "hach" inside, are left alone.
+        assertEquals("the hachazos", SpeechText.spoken("the hachazos", "en").text)
+        assertEquals("muchacha", SpeechText.spoken("muchacha", "es").text)
     }
 }

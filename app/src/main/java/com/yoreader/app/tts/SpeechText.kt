@@ -103,8 +103,9 @@ object SpeechText {
      * "Yaml", "Nato", "Unesco", which voices say as a word instead of spelling them;
      * ones that can't ("HTML", "PSOE", "ASML") stay as they are and are spelled.
      * For a Spanish voice ([language] "es…"), three-letter ones made of consonant, vowel,
-     * consonant ("PAC", "PIB", "VOX") become a word with an accent ("Pác"), or the voice
-     * takes them for English; "SOS", "VIH" and Roman numerals ("XIV") stay as they are.
+     * consonant ("PAC", "NIF", "VOX") become a word with an accent ("Pác"), or the voice
+     * takes them for English; [SPANISH_SPELLED] ("SOS", "PIB"), "VIH" and Roman numerals
+     * ("XIV") stay as they are.
      * Three-letter ones made of vowel, consonant, vowel ("UCO", "IVA", "UCI") become
      * "Uco", "Iva", "Uci", except "USA", which stays spelled.
      * The dot after an initial ("George W. Bush") is dropped, so there's no pause there,
@@ -118,7 +119,7 @@ object SpeechText {
         if (language.substringBefore('-') == "es") {
             out = SPANISH_SHORT_WORD.replace(out) { m ->
                 val w = m.value
-                if (w == "SOS" || w.all { it in ROMAN }) w else withSpanishAccent(w[0] + w.substring(1).lowercase())
+                if (w in SPANISH_SPELLED || w.all { it in ROMAN }) w else withSpanishAccent(w[0] + w.substring(1).lowercase())
             }
             out = SPANISH_VOWEL_WORD.replace(out) { m ->
                 val w = m.value
@@ -168,6 +169,9 @@ object SpeechText {
         }
         return (acronyms + silentH).toList()
     }
+
+    /** Consonant, vowel, consonant acronyms that Spanish speakers spell out ("pe-i-be"). */
+    private val SPANISH_SPELLED = setOf("SOS", "PIB")
 
     /** Letters of Roman numerals: "XIV", "XIX", "MIL" are numbers the voice already reads. */
     private const val ROMAN = "IVXLCDM"

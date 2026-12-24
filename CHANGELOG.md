@@ -7,6 +7,9 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- The Spanish voice spells out "PIB" again ("pe-i-be"), as Spanish speakers say it,
+  instead of saying it as a word.
+
 - Read aloud: the pauses around a quote are always the same length (a little longer
   than before, more after a quote that ends a sentence); they changed with the
   punctuation, and "¿Y si llueve?»." ran into the next words. From yolibro.

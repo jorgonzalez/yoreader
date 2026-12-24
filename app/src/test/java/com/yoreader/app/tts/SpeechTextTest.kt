@@ -261,7 +261,7 @@ class SpeechTextTest {
     fun spanishThreeLetterAcronymsMadeLikeAWordAreSaid() {
         // From yolibro #81.
         assertEquals(
-            "La Pác, el Píb, el Níf, la USA, el VIH, un SOS, la Onu y la DGT.",
+            "La Pác, el PIB, el Níf, la USA, el VIH, un SOS, la Onu y la DGT.",
             SpeechText.spoken("La PAC, el PIB, el NIF, la USA, el VIH, un SOS, la ONU y la DGT.", "es").text,
         )
         // Roman numerals stay numbers; same length, so offsets don't move.

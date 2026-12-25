@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Read aloud no longer makes a pause after titles like "Sra." ("la Sra. García"):
+  they were taken for the end of a sentence. The Spanish voice says them in full
+  ("señora", "señor", "doctora", "usted"...).
+
 - The Spanish voice spells out "PIB" again ("pe-i-be"), as Spanish speakers say it,
   instead of saying it as a word.
 

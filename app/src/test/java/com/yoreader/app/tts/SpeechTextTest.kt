@@ -306,4 +306,23 @@ class SpeechTextTest {
         assertEquals(null, SpeechText.quoteGap(false, "dijo: ", 800, true))
         assertEquals(null, SpeechText.quoteGap(false, "Uno. ", 0, false))
     }
+
+    @Test
+    fun titlesDontEndASentenceAndAreSaidInFull() {
+        val text = "Habló la Sra. García con el Dr. Pérez. Sr. López, ¿y Ud. qué dice? Mr. Smith llegó."
+        // Only the real sentence ends cut the text into pieces.
+        assertEquals(
+            listOf(0, text.indexOf("Sr. López"), text.indexOf("Mr. Smith")),
+            SpeechText.sentenceStarts(text),
+        )
+        val spoken = SpeechText.spoken(text, "es")
+        assertEquals(
+            "Habló la señora García con el doctor Pérez. Señor López, ¿y usted qué dice? Mr. Smith llegó.",
+            spoken.text,
+        )
+        assertEquals(text.indexOf("García"), spoken.original(spoken.text.indexOf("García")))
+        // Other voices get them as written; "Sr." at the end of the text stays too.
+        assertEquals("la Sra. García", SpeechText.spoken("la Sra. García", "en").text)
+        assertEquals("el Sr.", SpeechText.spoken("el Sr.", "es").text)
+    }
 }

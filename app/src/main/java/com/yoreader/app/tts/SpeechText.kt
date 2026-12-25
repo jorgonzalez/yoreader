@@ -6,6 +6,25 @@ import java.util.Locale
 object SpeechText {
 
     /**
+     * Spanish titles before a name, written short, and said in full for a Spanish voice:
+     * the voice paused at their dot ("la Sra. García").
+     */
+    private val SPANISH_TITLES = mapOf(
+        "Sr" to "señor", "Sra" to "señora", "Srta" to "señorita", "Sres" to "señores",
+        "Srs" to "señores", "Sras" to "señoras", "Dr" to "doctor", "Dra" to "doctora",
+        "Dres" to "doctores", "Dña" to "doña", "Ud" to "usted", "Uds" to "ustedes",
+        "Vd" to "usted", "Vds" to "ustedes", "Prof" to "profesor", "Profa" to "profesora",
+        "Excmo" to "excelentísimo", "Excma" to "excelentísima", "Ilmo" to "ilustrísimo",
+        "Ilma" to "ilustrísima", "Gral" to "general", "Pdte" to "presidente", "Pdta" to "presidenta",
+    )
+
+    /** Abbreviated titles whose dot doesn't end a sentence: the Spanish ones and English "Mr.", "Mrs.", "Ms.". */
+    private val TITLES = SPANISH_TITLES.keys + listOf("Mr", "Mrs", "Ms")
+
+    /** A Spanish title and its dot, before a space. */
+    private val SPANISH_TITLE = Regex("(?<![\\p{L}\\p{N}])(${SPANISH_TITLES.keys.joinToString("|")})\\.(?=\\s)")
+
+    /**
      * "es" or "en" for [text], or null when it can't tell (see [LanguageGuess], which
      * handles any set of read-aloud languages).
      */
@@ -16,10 +35,12 @@ object SpeechText {
      * - after an initial ("George W. Bush"),
      * - between the parts of an abbreviation ("EE. UU.", "U. S. A."),
      * - before a lowercase word ("en EE.UU. creen", "aprox. un"): sentences start
-     *   with a capital, so the dot belongs to an abbreviation.
+     *   with a capital, so the dot belongs to an abbreviation,
+     * - after a title before a name ("la Sra. García", "Mr. Smith", [TITLES]).
      */
     private val SENTENCE_END = Regex(
         "(?<=[.!?…»”\"])(?<!(?:^|[^\\p{L}\\p{N}])\\p{Lu}\\.)" +
+            "(?<!(?<![\\p{L}\\p{N}])(?:${TITLES.joinToString("|")})\\.)" +
             "(?!(?<=(?<![\\p{L}\\p{N}])\\p{Lu}{1,3}\\.)\\s+\\p{Lu}{1,3}\\.(?![\\p{L}\\p{N}]))" +
             "\\s+(?!\\p{Ll})",
     )
@@ -157,17 +178,28 @@ object SpeechText {
 
     /**
      * Respellings for a Spanish voice, as ranges of [text] and their replacement:
-     * [SPANISH_ACRONYMS], and the silent h of [SPANISH_HACH] left out ("Hachazos" →
+     * [SPANISH_ACRONYMS], titles said in full ([SPANISH_TITLES]: "Sra." → "señora",
+     * "Señora" at the start of a sentence), and the silent h of [SPANISH_HACH] left out ("Hachazos" →
      * "Achazos").
      */
     private fun spanishRespellings(text: String, language: String): List<Pair<IntRange, String>> {
         if (language.substringBefore('-') != "es") return emptyList()
         val acronyms = SPANISH_ACRONYM.findAll(text).map { it.range to SPANISH_ACRONYMS.getValue(it.value) }
+        val titles = SPANISH_TITLE.findAll(text).map { m ->
+            val full = SPANISH_TITLES.getValue(m.groupValues[1])
+            m.range to if (m.range.first == 0 || startsSentence(text, m.range.first)) full.replaceFirstChar { it.uppercaseChar() } else full
+        }
         val silentH = SPANISH_HACH.findAll(text).map { m ->
             val next = text[m.range.first + 1]
             (m.range.first..m.range.first + 1) to if (m.value == "H") next.uppercase() else next.toString()
         }
-        return (acronyms + silentH).toList()
+        return (acronyms + titles + silentH).toList()
+    }
+
+    /** Whether [at] starts a sentence of [text]: only spaces after . ! ? … or a quote before it. */
+    private fun startsSentence(text: String, at: Int): Boolean {
+        val before = text.substring(0, at).trimEnd()
+        return before.isEmpty() || before.last() in ".!?…»”\"¿¡«“"
     }
 
     /** Consonant, vowel, consonant acronyms that Spanish speakers spell out ("pe-i-be"). */

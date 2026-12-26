@@ -5,7 +5,7 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.20.0 - 2026-12-26
 
 - Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):
   their "PUBLICIDAD … Sobre tu data" box and paragraphs about deleting your personal

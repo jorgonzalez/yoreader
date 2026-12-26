@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):
+  their "PUBLICIDAD … Sobre tu data" box and paragraphs about deleting your personal
+  data were kept as text and read aloud.
+
 - Read aloud no longer makes a pause after titles like "Sra." ("la Sra. García"):
   they were taken for the end of a sentence. The Spanish voice says them in full
   ("señora", "señor", "doctora", "usted"...).

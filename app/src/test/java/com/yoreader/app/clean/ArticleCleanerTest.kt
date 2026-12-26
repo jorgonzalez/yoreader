@@ -547,4 +547,43 @@ class ArticleCleanerTest {
         val result = ArticleCleaner.extract(html.toByteArray(), "https://example.es/noticia") as CleanResult.Success
         assertEquals(1, Regex(Regex.escape(standfirst)).findAll(result.text).count())
     }
+
+    @Test
+    fun keepsAPodcastEpisodesTitleAndSummary() {
+        // Like cadenaser.com/audio/…: the player, a one-line summary, and other episodes.
+        val others = List(8) { i ->
+            "<div class=\"epi\"><h2><a href=\"/audio/$i/\">Episodio anterior $i</a></h2>" +
+                "<p>Resumen largo del episodio anterior número $i, con historias de la historia de España " +
+                "que la presentadora repasa con humor y detalle durante veinte minutos.</p></div>"
+        }.joinToString("\n")
+        val page = """
+            <html lang="es"><head><title>Canalejas | Cadena SER</title>
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[]}</script>
+            <script type="application/ld+json">[{"@context":"https://schema.org","@type":"AudioObject",
+              "name":"Canalejas, el presidente que puso un candado a la religión",
+              "description":"La presentadora repasa la figura de José Canalejas y la Ley del Candado de 1910.",
+              "duration":"P00DT00H20M18S","encodingFormat":"audio/mp3","contentUrl":"https://media.example/canalejas.mp3"}]</script>
+            </head><body><main class="epi-pod"><div class="cnt-data-art">
+              <h1>Canalejas, el presidente que puso un candado a la religión</h1>
+              <p>La presentadora repasa la figura de José Canalejas y la Ley del Candado de 1910.</p>
+              <h3>Episodios anteriores</h3>$others
+            </div></main></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(page, "https://cadenaser.com/audio/1797956541673/") as CleanResult.Success
+        assertEquals("Canalejas, el presidente que puso un candado a la religión", result.title)
+        assertEquals("La presentadora repasa la figura de José Canalejas y la Ley del Candado de 1910.", result.text)
+        assertTrue(result.html.contains("<a href=\"https://media.example/canalejas.mp3\">Listen to the episode (20 min)</a>"))
+        assertFalse(result.html.contains("Episodio anterior"))
+    }
+
+    @Test
+    fun anArticleWithAnAudioIsStillAnArticle() {
+        val withAudio = page.replace(
+            "</head>",
+            "<script type=\"application/ld+json\">{\"@graph\":[{\"@type\":\"NewsArticle\",\"headline\":\"Titular\"}," +
+                "{\"@type\":\"AudioObject\",\"name\":\"Audio\",\"description\":\"Escucha la noticia\"}]}</script></head>",
+        )
+        val result = ArticleCleaner.extract(withAudio, "https://example.es/noticia") as CleanResult.Success
+        assertTrue(result.text.contains("Párrafo número 6"))
+    }
 }

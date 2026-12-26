@@ -12,6 +12,8 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Entities
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -462,6 +464,55 @@ class ArticleCleaner(private val client: OkHttpClient) {
             return description.takeIf { shown }
         }
 
+        /**
+         * A podcast or radio episode's page (cadenaser.com/audio/…): no article, only the
+         * player, a summary and the list of other episodes, which Readability would take
+         * for the text. Found by its schema.org data: an AudioObject or PodcastEpisode, and
+         * no article. Kept: its title and summary, and a link to the audio with its length.
+         * Null for other pages, or an episode without a summary.
+         */
+        internal fun audioEpisode(document: Document): CleanResult? {
+            val items = document.select("script[type=application/ld+json]").flatMap { script ->
+                try {
+                    schemaItems(JSONArray("[" + script.data() + "]"))
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            }
+            fun types(o: JSONObject): List<String> = when (val t = o.opt("@type")) {
+                is String -> listOf(t)
+                is JSONArray -> List(t.length()) { t.optString(it) }
+                else -> emptyList()
+            }
+            if (items.any { o -> types(o).any { it.endsWith("Article") || it == "BlogPosting" || it == "LiveBlogPosting" } }) return null
+            val episode = items.firstOrNull { o -> types(o).any { it == "AudioObject" || it == "PodcastEpisode" } } ?: return null
+            val description = squash(Jsoup.parse(episode.optString("description")).text())
+                .ifEmpty { document.select("meta[property=og:description], meta[name=description]").map { squash(it.attr("content")) }.firstOrNull { it.isNotEmpty() }.orEmpty() }
+            if (description.isEmpty()) return null
+            val title = squash(episode.optString("name")).ifEmpty { document.selectFirst("h1")?.text()?.let(::squash).orEmpty() }
+            val audioUrl = episode.optString("contentUrl").takeIf { it.startsWith("http") }
+            val minutes = try {
+                java.time.Duration.parse(episode.optString("duration")).let { (it.seconds + 30) / 60 }.takeIf { it > 0 }
+            } catch (e: Exception) {
+                null
+            }
+            var html = "<p>${Entities.escape(description)}</p>"
+            if (audioUrl != null) {
+                val label = if (minutes != null) "Listen to the episode ($minutes min)" else "Listen to the episode"
+                html += "\n<p><a href=\"${Entities.escape(audioUrl)}\">$label</a></p>"
+            }
+            return CleanResult.Success(html, description, title.ifEmpty { null })
+        }
+
+        /** The objects in schema.org data: those in arrays and in "@graph" included. */
+        private fun schemaItems(a: JSONArray): List<JSONObject> = (0 until a.length()).flatMap { i ->
+            when (val v = a.opt(i)) {
+                is JSONArray -> schemaItems(v)
+                is JSONObject -> listOf(v) + (v.optJSONArray("@graph")?.let(::schemaItems) ?: emptyList())
+                else -> emptyList()
+            }
+        }
+
         /** Letters and digits only, to compare texts whatever their spacing and punctuation. */
         private fun comparable(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
@@ -472,6 +523,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
             return try {
                 val document = parse()
                 if (isBrowserCheck(document)) return CleanResult.Failure(BROWSERS_ONLY, blocked = true)
+                audioEpisode(document)?.let { return it }
                 val subscriberOnly = isSubscriberOnly(document)
                 val subtitle = subtitle(document)
                 if (subscriberOnly) removeHidden(document)

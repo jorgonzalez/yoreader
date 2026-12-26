@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up on a podcast or radio episode's page (such as Cadena SER's "Acontece que no
+  es poco") shows the episode's title and summary, with a link to the audio and its
+  length, instead of the list of other episodes.
+
 - Read aloud no longer makes a pause after titles like "Sra." ("la Sra. García"):
   they were taken for the end of a sentence. The Spanish voice says them in full
   ("señora", "señor", "doctora", "usted"...).

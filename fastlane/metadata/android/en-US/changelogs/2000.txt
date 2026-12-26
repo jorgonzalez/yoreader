@@ -1,0 +1,3 @@
+- Read aloud: lock-screen controls come back after a long pause; pauses around quotes are always the same length; no pause after titles like "Sra."
+- Spanish voice: UCO, CSIC, CUP said as words, PIB spelled out, silent h in "hachazos", titles said in full
+- Clean up: podcast episode pages show title, summary and audio link; Invibes ads left out; the headline shown once; no jump in La Voz de Galicia

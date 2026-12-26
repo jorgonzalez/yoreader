@@ -598,4 +598,24 @@ class ArticleCleanerTest {
         assertEquals("Otra cosa", ArticleCleaner.fullHeadline(html, "Otra cosa"))
         assertEquals("Título", ArticleCleaner.fullHeadline("<p>Sin encabezado</p>", "Título"))
     }
+
+    @Test
+    fun dropsInvibesAdsInsideTheArticle() {
+        // arquitecturaydiseno.es: Invibes fills a box in the text with its data-deletion form.
+        val ad = """
+            <div id="divVideoStepAdTop" class="divVideoStep"><div class="ivAd">
+              <p>PUBLICIDAD</p><p>Ocultar este anuncio<span>Sobre tu data</span></p>
+              <p>Podemos tener datos asociados con su identificador de hash y / o transmitir una o más cookies,
+              pequeños archivos de texto que contienen caracteres alfanuméricos que identifican de forma única
+              al navegador web. Esto se utiliza para rastrear sus patrones de uso en nuestros sitios web.</p>
+              <p>Ingrese su dirección de correo electrónico o número de teléfono para eliminar todos sus datos.</p>
+              <p>Invibes Advertising no guarda ninguno de los datos personales que envíe aquí.</p>
+            </div></div>
+        """.trimIndent()
+        val withAd = page.replace("Párrafo número 3", "$ad<p>Párrafo número 3")
+        val result = ArticleCleaner.extract(withAd.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse(result.text.contains("Invibes"))
+        assertFalse(result.text.contains("Sobre tu data"))
+        assertTrue(result.text.contains("Párrafo número 6"))
+    }
 }

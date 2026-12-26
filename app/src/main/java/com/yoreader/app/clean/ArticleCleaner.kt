@@ -208,6 +208,16 @@ class ArticleCleaner(private val client: OkHttpClient) {
         private const val AD_MAX_CHARS = 200
 
         /**
+         * Ad networks' boxes with a lot of text, removed whatever their length: Invibes
+         * fills a "divVideoStep" box in the article (arquitecturaydiseno.es) with
+         * "PUBLICIDAD", "Ocultar este anuncio" and paragraphs about deleting your data.
+         */
+        private const val AD_VENDOR_BOXES =
+            "[id^=divVideoStep], [class^=divVideoStep], [class*=' divVideoStep'], [id*=invibes], [class*=invibes]"
+        /** More text than this is never an ad, even in a box named like one. */
+        private const val AD_VENDOR_MAX_CHARS = 3_000
+
+        /**
          * A class or id that names a login or sign-up window ("a-modal-wrapper",
          * "login-modal", "register-modal", "signup"). Xataka has one with its forms and
          * hidden error messages ("Error: tu correo electrónico o tu contraseña no son
@@ -236,6 +246,9 @@ class ArticleCleaner(private val client: OkHttpClient) {
         private const val PLAYER_MAX_CHARS = 500
 
         private fun removeAdBoxes(document: Document) {
+            for (e in document.select(AD_VENDOR_BOXES)) {
+                if (e.parent() != null && e.selectFirst("article") == null && e.text().length < AD_VENDOR_MAX_CHARS) e.remove()
+            }
             for (e in document.select("[class], [id]")) {
                 if (e.tagName() == "body") continue
                 val max = when {

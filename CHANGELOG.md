@@ -7,6 +7,10 @@ every build records its commit id; both show at the bottom of the side menu.
 
 ## Unreleased
 
+- Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):
+  their "PUBLICIDAD … Sobre tu data" box and paragraphs about deleting your personal
+  data were kept as text and read aloud.
+
 - Clean up keeps the whole headline as the title when the page's title only has its
   end (arquitecturaydiseno.es: "El Frontón Recoletos de Madrid: la obra de…"), so the
   headline is no longer shown twice, once cut and once whole.

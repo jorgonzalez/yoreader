@@ -80,10 +80,13 @@ Everything below works and is in version 0.19.1.
   app, **Share → yoreader → Clean up / Read aloud** opens a page there, in the
   yoreader that is already open.
 - **Clean up:** keeps just the article (Readability4J + jsoup), dropping menus,
-  cookie notices, consent dialogs, small ad boxes, related-links boxes, app promos,
+  cookie notices, consent dialogs, small ad boxes and ad networks' boxes in the text,
+  related-links boxes, app promos,
   audio/video players, login windows, author bios, the site's teasers for its own
   other stories, and the next stories some sites load below the article. Sites that block apps are cleaned from an
-  invisible browser view instead. The page's subtitle is kept above the text.
+  invisible browser view instead. The page's subtitle is kept above the text, and the
+  whole headline is the title. A podcast or radio episode's page shows the episode's
+  title, summary and a link to the audio.
   Subscriber-only articles show the part anyone can read; subscribers who log in on the
   original page and clean it up there get the whole article.
 - **Read aloud:** 15 languages (those with a voice on the phone, chosen in Options),
@@ -94,7 +97,8 @@ Everything below works and is in version 0.19.1.
   Quoted words are read in a slightly higher voice, with a short pause around them.
   Blanks and lines drawn with underscores ("____") aren't read out.
   Units like "kWh" are said in words, well-known Italian names ("Giorgia") the Italian
-  way in Spanish and German, and Spanish acronyms that read like a word ("PAC", "UCO", "CSIC") as one.
+  way in Spanish and German, Spanish acronyms that read like a word ("PAC", "UCO", "CSIC")
+  as one, and titles like "Sra." in full, with no pause after them.
   If the phone's voice stops answering, reading stops after 20 seconds and says so.
   Tap a paragraph to read aloud from it (or to jump there while listening).
 - **Sharing:** Share sends the title and link to any app (WhatsApp, Signal, email…).

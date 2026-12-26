@@ -16,7 +16,7 @@ turns a cluttered web page into readable article text.
 Needs an Android phone with Android 8.0 or newer.
 
 1. On the phone, download
-   **[yoreader-0.19.1.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.19.1.apk)**.
+   **[yoreader-0.20.0.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.20.0.apk)**.
 2. Open the downloaded file. Android asks to allow installing apps from that
    source (the browser or Files app): allow it, go back and tap **Install**.
 3. Open yoreader and add a source: the menu (☰) → **Add source**, then a site or
@@ -26,15 +26,15 @@ To update, install a newer APK the same way; your sources and articles are kept.
 What's in each version: [CHANGELOG.md](CHANGELOG.md). All versions are in
 [releases/](releases/).
 
-SHA-256 of `yoreader-0.19.1.apk`:
+SHA-256 of `yoreader-0.20.0.apk`:
 
 ```
-c594a02b385de3e67f93c6b18fbfda47dc33175461afe0f531e0dc372a353944
+ec31a1610ae9e7b8516b922b61be0537ad9edab97b874aa49132b81e2542b0c6
 ```
 
-To check a download, compare it with the output of `shasum -a 256 yoreader-0.19.1.apk`
-(macOS), `sha256sum yoreader-0.19.1.apk` (Linux) or
-`Get-FileHash yoreader-0.19.1.apk` (Windows PowerShell).
+To check a download, compare it with the output of `shasum -a 256 yoreader-0.20.0.apk`
+(macOS), `sha256sum yoreader-0.20.0.apk` (Linux) or
+`Get-FileHash yoreader-0.20.0.apk` (Windows PowerShell).
 
 ## Features
 
@@ -64,7 +64,7 @@ Coroutines/Flow, OkHttp, WorkManager, Readability4J + jsoup, androidx.media
 
 ## Current state
 
-Everything below works and is in version 0.19.1.
+Everything below works and is in version 0.20.0.
 
 - **Lists:** Latest (start screen: the newest 20 unread, unsaved articles; tap Home
   again to jump to the top), Saved for later, All articles, each group and each
@@ -171,9 +171,9 @@ crossed out until then). A source whose last refresh failed has a
 `versionName` in `app/build.gradle.kts` (`defaultConfig`) is the version (raise it
 and add a `CHANGELOG.md` entry when something notable is ready). The build number,
 `versionCode`, is set next to it at each release: major * 10000 + minor * 100 +
-patch (0.19.1 is 1901). Both are written as plain values so F-Droid can read them.
+patch (0.20.0 is 2000). Both are written as plain values so F-Droid can read them.
 Each build embeds its commit id (`-dirty` if built with uncommitted changes); the
-side menu shows all three, e.g. `yoreader 0.19.1 · build 1901 · b6a79a3`.
+side menu shows all three, e.g. `yoreader 0.20.0 · build 2000 · b6a79a3`.
 
 The store listing (title, descriptions, icon, screenshots and a changelog per build
 number) is in `fastlane/metadata/android/en-US/`, the layout F-Droid reads.

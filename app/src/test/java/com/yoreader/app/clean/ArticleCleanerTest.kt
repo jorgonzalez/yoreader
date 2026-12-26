@@ -586,4 +586,16 @@ class ArticleCleanerTest {
         val result = ArticleCleaner.extract(withAudio, "https://example.es/noticia") as CleanResult.Success
         assertTrue(result.text.contains("Párrafo número 6"))
     }
+
+    @Test
+    fun titleIsTheWholeHeadlineWhenReadabilityCutItAtAColon() {
+        // arquitecturaydiseno.es: "El Frontón Recoletos de Madrid: la obra de…" lost its first part.
+        val headline = "El Frontón Recoletos de Madrid: la obra de Secundino Zuazo y Eduardo Torroja"
+        val html = "<div><h1>$headline</h1><p>Texto.</p></div>"
+        assertEquals(headline, ArticleCleaner.fullHeadline(html, "la obra de Secundino Zuazo y Eduardo Torroja"))
+        // A title that is the headline, or unrelated to it, stays.
+        assertEquals(headline, ArticleCleaner.fullHeadline(html, headline))
+        assertEquals("Otra cosa", ArticleCleaner.fullHeadline(html, "Otra cosa"))
+        assertEquals("Título", ArticleCleaner.fullHeadline("<p>Sin encabezado</p>", "Título"))
+    }
 }

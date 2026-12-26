@@ -549,6 +549,57 @@ class ArticleCleanerTest {
     }
 
     @Test
+    fun keepsAPodcastEpisodesTitleAndSummary() {
+        // Like cadenaser.com/audio/…: the player, a one-line summary, and other episodes.
+        val others = List(8) { i ->
+            "<div class=\"epi\"><h2><a href=\"/audio/$i/\">Episodio anterior $i</a></h2>" +
+                "<p>Resumen largo del episodio anterior número $i, con historias de la historia de España " +
+                "que la presentadora repasa con humor y detalle durante veinte minutos.</p></div>"
+        }.joinToString("\n")
+        val page = """
+            <html lang="es"><head><title>Canalejas | Cadena SER</title>
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[]}</script>
+            <script type="application/ld+json">[{"@context":"https://schema.org","@type":"AudioObject",
+              "name":"Canalejas, el presidente que puso un candado a la religión",
+              "description":"La presentadora repasa la figura de José Canalejas y la Ley del Candado de 1910.",
+              "duration":"P00DT00H20M18S","encodingFormat":"audio/mp3","contentUrl":"https://media.example/canalejas.mp3"}]</script>
+            </head><body><main class="epi-pod"><div class="cnt-data-art">
+              <h1>Canalejas, el presidente que puso un candado a la religión</h1>
+              <p>La presentadora repasa la figura de José Canalejas y la Ley del Candado de 1910.</p>
+              <h3>Episodios anteriores</h3>$others
+            </div></main></body></html>
+        """.trimIndent()
+        val result = ArticleCleaner.extract(page, "https://cadenaser.com/audio/1797956541673/") as CleanResult.Success
+        assertEquals("Canalejas, el presidente que puso un candado a la religión", result.title)
+        assertEquals("La presentadora repasa la figura de José Canalejas y la Ley del Candado de 1910.", result.text)
+        assertTrue(result.html.contains("<a href=\"https://media.example/canalejas.mp3\">Listen to the episode (20 min)</a>"))
+        assertFalse(result.html.contains("Episodio anterior"))
+    }
+
+    @Test
+    fun anArticleWithAnAudioIsStillAnArticle() {
+        val withAudio = page.replace(
+            "</head>",
+            "<script type=\"application/ld+json\">{\"@graph\":[{\"@type\":\"NewsArticle\",\"headline\":\"Titular\"}," +
+                "{\"@type\":\"AudioObject\",\"name\":\"Audio\",\"description\":\"Escucha la noticia\"}]}</script></head>",
+        )
+        val result = ArticleCleaner.extract(withAudio, "https://example.es/noticia") as CleanResult.Success
+        assertTrue(result.text.contains("Párrafo número 6"))
+    }
+
+    @Test
+    fun titleIsTheWholeHeadlineWhenReadabilityCutItAtAColon() {
+        // arquitecturaydiseno.es: "El Frontón Recoletos de Madrid: la obra de…" lost its first part.
+        val headline = "El Frontón Recoletos de Madrid: la obra de Secundino Zuazo y Eduardo Torroja"
+        val html = "<div><h1>$headline</h1><p>Texto.</p></div>"
+        assertEquals(headline, ArticleCleaner.fullHeadline(html, "la obra de Secundino Zuazo y Eduardo Torroja"))
+        // A title that is the headline, or unrelated to it, stays.
+        assertEquals(headline, ArticleCleaner.fullHeadline(html, headline))
+        assertEquals("Otra cosa", ArticleCleaner.fullHeadline(html, "Otra cosa"))
+        assertEquals("Título", ArticleCleaner.fullHeadline("<p>Sin encabezado</p>", "Título"))
+    }
+
+    @Test
     fun dropsInvibesAdsInsideTheArticle() {
         // arquitecturaydiseno.es: Invibes fills a box in the text with its data-deletion form.
         val ad = """

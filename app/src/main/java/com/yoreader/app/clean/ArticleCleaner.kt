@@ -513,6 +513,20 @@ class ArticleCleaner(private val client: OkHttpClient) {
             }
         }
 
+        /**
+         * [title], or the article's first heading in [html] when [title] is only its end:
+         * Readability keeps the part after a colon of a long page title ("El Frontón
+         * Recoletos de Madrid: la obra de…" became "la obra de…"), so the reader showed
+         * that and then the whole heading.
+         */
+        internal fun fullHeadline(html: String, title: String?): String? {
+            if (title == null) return null
+            val heading = Jsoup.parseBodyFragment(html).selectFirst("h1, h2") ?: return title
+            val full = squash(heading.text())
+            val key = comparable(title)
+            return if (key.isNotEmpty() && full.length > title.length && comparable(full).endsWith(key)) full else title
+        }
+
         /** Letters and digits only, to compare texts whatever their spacing and punctuation. */
         private fun comparable(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
@@ -541,7 +555,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 var html = article.content
                     ?: return CleanResult.Failure("Couldn't find the article text on this page")
                 var text = Html.toParagraphs(html).joinToString("\n\n")
-                val title = article.title?.trim()?.takeIf { it.isNotEmpty() }
+                val title = fullHeadline(html, article.title?.trim()?.takeIf { it.isNotEmpty() })
                 when {
                     subscriberOnly && text.length < MIN_FREE_PART_CHARS ->
                         return CleanResult.Failure("This article is for subscribers only")

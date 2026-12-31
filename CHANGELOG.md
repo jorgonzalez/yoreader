@@ -5,6 +5,13 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
+## Unreleased
+
+- Clean up of subscriber-only articles on elpais.com shows the free part only: the
+  hidden paid part came cut off in the middle of a link, so the reader showed a piece of
+  HTML code (`lo.html" target="_self" …`) and the loose labels of a chart. The
+  subscription offer that replaces it is left out too.
+
 ## 0.20.0 - 2026-12-26
 
 - Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):

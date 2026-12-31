@@ -452,6 +452,51 @@ class ArticleCleaner(private val client: OkHttpClient) {
             document.select(HIDDEN).remove()
         }
 
+        /**
+         * Removes the offer that takes the paid part's place (elpais.com's
+         * #ctn_freemium_article: "6,99€: 1 año de EL PAÍS…", which Readability kept as
+         * text) and, when there is one, the parts that schema.org's data names as not
+         * free: `"hasPart": {"isAccessibleForFree": false, "cssSelector": ".a_b_wall"}` on
+         * elpais.com. Its page hides that part with a class, not with [HIDDEN], and cuts it
+         * off in the middle of a link, so the reader showed `lo.html" target="_self" …>`
+         * and the loose labels of a chart. A subscriber's page (cleaned from a logged-in
+         * browser) has no offer, so its paid part stays.
+         */
+        private fun removePaidParts(document: Document) {
+            val offers = document.select("[class], [id]").filter { e ->
+                e.tagName() != "body" && named(e, SUBSCRIBE_BOX) &&
+                    e.text().length < SUBSCRIBE_BOX_MAX_CHARS && e.selectFirst("article") == null
+            }
+            if (offers.isEmpty()) return
+            offers.forEach { it.remove() }
+            val parts = document.select("script[type=application/ld+json]").flatMap { script ->
+                try {
+                    schemaItems(JSONArray("[" + script.data() + "]"))
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            }.flatMap { item ->
+                when (val part = item.opt("hasPart")) {
+                    is JSONObject -> listOf(part)
+                    is JSONArray -> schemaItems(part)
+                    else -> emptyList()
+                }
+            }
+            for (part in parts) {
+                if (part.optString("isAccessibleForFree").lowercase() != "false") continue
+                val selector = part.optString("cssSelector").trim()
+                if (selector.isEmpty()) continue
+                try {
+                    document.select(selector).remove()
+                } catch (e: Exception) {
+                    // A selector jsoup can't read: leave the page as it is.
+                }
+            }
+        }
+
+        private val SUBSCRIBE_BOX = Regex("(?i)freemium|paywall")
+        private const val SUBSCRIBE_BOX_MAX_CHARS = 1_000
+
         /** A free part can be short: a subtitle and a paragraph. */
         private const val MIN_FREE_PART_CHARS = 100
 
@@ -553,7 +598,10 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 audioEpisode(document)?.let { return it }
                 val subscriberOnly = isSubscriberOnly(document)
                 val subtitle = subtitle(document)
-                if (subscriberOnly) removeHidden(document)
+                if (subscriberOnly) {
+                    removeHidden(document)
+                    removePaidParts(document)
+                }
                 removeConsentDialogs(document)
                 removeAdBoxes(document)
                 removeModals(document)

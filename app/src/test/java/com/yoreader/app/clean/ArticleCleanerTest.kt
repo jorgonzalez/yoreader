@@ -510,6 +510,35 @@ class ArticleCleanerTest {
         assertTrue("Párrafo número 6" in result.text)
     }
 
+    private val paidPart = "<script type=\"application/ld+json\">{\"@type\":\"NewsArticle\",\"isAccessibleForFree\":false," +
+        "\"hasPart\":{\"@type\":\"WebPageElement\",\"isAccessibleForFree\":false,\"cssSelector\":\".a_b_wall\"}}</script>"
+    private val wall = "<div class=\"a_b_wall _dn\"><p>lo.html\" target=\"_self\" rel=\"\" data-link-track-dtm=\"\"&gt; " +
+        "la inteligencia artificial.</p><p class=\"g-pstyle0\">Principales variables</p>$body</div>"
+    private val offer = "<div class=\"a_s\" id=\"ctn_freemium_article\"><h3>6,99€: 1 año de EL PAÍS</h3>" +
+        "<div>Aprovecha esta oferta especial</div><a href=\"/suscripciones/\">Seguir leyendo</a></div>"
+
+    private fun paidPage(inside: String) = """
+        <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Noticia</title>$paidPart</head>
+        <body><main><article><h1>Titular de la noticia</h1>$freePart$inside</article></main></body></html>
+    """.trimIndent()
+
+    @Test
+    fun subscriberOnlyArticlesDropThePaidPartTheSchemaNames() {
+        // elpais.com: the paid part is hidden with a class and cut off in the middle of a link.
+        val result = ArticleCleaner.extract(paidPage(offer + wall).toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue(result.text.endsWith("por la recalificación."))
+        assertFalse("target=" in result.html)
+        assertFalse("Principales variables" in result.html)
+        assertFalse("oferta" in result.html)
+    }
+
+    @Test
+    fun subscribersKeepThePaidPartTheSchemaNames() {
+        // A logged-in page has no offer: the part named as paid is the subscriber's text.
+        val result = ArticleCleaner.extract(paidPage("<div class=\"a_b_wall\">$body</div>").toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue("Párrafo número 6" in result.text)
+    }
+
     @Test
     fun subscriberOnlyArticlesWithNothingFreeSaySo() {
         val page = subscriberPage("", "<div hidden>$body</div>")

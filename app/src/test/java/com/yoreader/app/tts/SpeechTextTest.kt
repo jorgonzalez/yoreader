@@ -325,4 +325,18 @@ class SpeechTextTest {
         assertEquals("la Sra. García", SpeechText.spoken("la Sra. García", "en").text)
         assertEquals("el Sr.", SpeechText.spoken("el Sr.", "es").text)
     }
+
+    @Test
+    fun aBracketedFirstLetterIsSaidAsPartOfItsWord() {
+        val text = "He wrote: “[T]he sheer size” and [w]e agreed."
+        val spoken = SpeechText.spoken(text, "en")
+        assertEquals("He wrote: “The sheer size” and we agreed.", spoken.text)
+        assertEquals(text.indexOf("[T]he"), spoken.original(spoken.text.indexOf("The")))
+        assertEquals(text.indexOf("sheer"), spoken.original(spoken.text.indexOf("sheer")))
+        assertEquals("Él dijo", SpeechText.spoken("[É]l dijo", "es").text)
+        // Notes and whole words in brackets stay as they are.
+        for (t in listOf("a word[a] here", "a word [a] here", "they was [sic] here", "see [1]")) {
+            assertEquals(t, SpeechText.spoken(t, "en").text)
+        }
+    }
 }

@@ -12,6 +12,9 @@ every build records its commit id; both show at the bottom of the side menu.
   HTML code (`lo.html" target="_self" …`) and the loose labels of a chart. The
   subscription offer that replaces it is left out too.
 
+- Read aloud says a word whose first letter is in brackets, as quotes often have it
+  ("[T]he sheer…"), as a normal word: "The sheer…".
+
 ## 0.20.0 - 2026-12-26
 
 - Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):

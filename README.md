@@ -99,6 +99,7 @@ Everything below works and is in version 0.20.0.
   Units like "kWh" are said in words, well-known Italian names ("Giorgia") the Italian
   way in Spanish and German, Spanish acronyms that read like a word ("PAC", "UCO", "CSIC")
   as one, and titles like "Sra." in full, with no pause after them.
+  A first letter in brackets ("[T]he") is read as part of its word.
   If the phone's voice stops answering, reading stops after 20 seconds and says so.
   Tap a paragraph to read aloud from it (or to jump there while listening).
 - **Sharing:** Share sends the title and link to any app (WhatsApp, Signal, email…).

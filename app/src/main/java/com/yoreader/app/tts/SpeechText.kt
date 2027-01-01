@@ -230,11 +230,26 @@ object SpeechText {
      * [text] as handed to the voice in [language] (a voice id such as "es" or "pt-BR"):
      * [forVoice], with energy units said in words ([unitWords]), Italian names
      * spelled the way they sound ([ItalianNames]) and Spanish respellings
-     * ([spanishRespellings]: acronyms said as a word, a silent h), and the way back to [text]'s offsets
+     * ([spanishRespellings]: acronyms said as a word, a silent h), without the brackets of
+     * a changed first letter ([bracketedStarts]), and the way back to [text]'s offsets
      * for the highlight and following.
      */
     fun spoken(text: String, language: String): Spoken =
-        respell(forVoice(text, language), unitWords(text, language) + ItalianNames.respellings(text, language) + spanishRespellings(text, language))
+        respell(
+            forVoice(text, language),
+            unitWords(text, language) + ItalianNames.respellings(text, language) +
+                spanishRespellings(text, language) + bracketedStarts(text),
+        )
+
+    /**
+     * The start of a word in brackets, as quotes mark a letter they changed: "[T]he".
+     * Not after a letter or digit, nor on its own: "word[a]" and "[a]" are notes.
+     */
+    private val BRACKETED_START = Regex("(?<![\\p{L}\\p{N}])\\[(\\p{L}+)\\](?=\\p{L})")
+
+    /** Each [BRACKETED_START] of [text] and its letters alone, so "[T]he" is said "The". */
+    private fun bracketedStarts(text: String): List<Pair<IntRange, String>> =
+        BRACKETED_START.findAll(text).map { it.range to it.groupValues[1] }.toList()
 
     /** kWh, MWh, GWh, TWh (any case of k, w, h); kW, MW, GW only after a number. */
     private val ENERGY_UNIT = Regex("(?<![\\p{L}\\p{N}])([kKMGT])([wW][hH]|W)(?![\\p{L}\\p{N}])")

@@ -95,7 +95,9 @@ class ReaderViewModel(
 
     /**
      * Downloads the article's page and keeps just the article text. If the site refuses
-     * the download, loads the page in an invisible browser view instead.
+     * the download, loads the page in an invisible browser view instead. Also if the
+     * download has only the free part of a subscriber-only article: some sites (abc.es)
+     * open the rest to visitors once the page runs. What the page keeps closed stays out.
      */
     fun clean() {
         val a = article.value?.article ?: return
@@ -105,6 +107,9 @@ class ReaderViewModel(
             var result = app.cleaner.clean(a.link)
             if (result is CleanResult.Failure && result.blocked) {
                 result = app.browserCleaner.clean(a.link) ?: result
+            } else if (result is CleanResult.Success && result.partial) {
+                val free = result
+                result = app.browserCleaner.clean(a.link)?.takeIf { it.text.length > free.text.length } ?: free
             }
             when (result) {
                 is CleanResult.Success -> {

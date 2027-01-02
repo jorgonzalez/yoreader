@@ -539,6 +539,24 @@ class ArticleCleanerTest {
         assertTrue("Párrafo número 6" in result.text)
     }
 
+    private fun abcPage(spanAttributes: String, divAttributes: String) =
+        paidPage("<p>¿Ven ese puntito <span class=\"paywall\" $spanAttributes>brillante en la foto?</span></p>" +
+            "<div class=\"paywall\" $divAttributes>$body</div>").replace(".a_b_wall", ".paywall")
+
+    @Test
+    fun anArticleThePageOpensIsKeptWhole() {
+        // abc.es as downloaded: closed, so only the free part, marked as such.
+        val closed = ArticleCleaner.extract(abcPage("data-85f", "data-85f hidden").toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue(closed.partial)
+        assertFalse("brillante" in closed.html)
+        assertFalse("Párrafo número 6" in closed.html)
+        // The same page after its scripts opened it: its "paywall" parts aren't an offer.
+        val opened = ArticleCleaner.extract(abcPage("", ""), "https://example.es/noticia") as CleanResult.Success
+        assertFalse(opened.partial)
+        assertTrue("¿Ven ese puntito brillante en la foto?" in opened.text)
+        assertTrue("Párrafo número 6" in opened.text)
+    }
+
     @Test
     fun subscriberOnlyArticlesWithNothingFreeSaySo() {
         val page = subscriberPage("", "<div hidden>$body</div>")

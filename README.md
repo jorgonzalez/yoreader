@@ -16,7 +16,7 @@ turns a cluttered web page into readable article text.
 Needs an Android phone with Android 8.0 or newer.
 
 1. On the phone, download
-   **[yoreader-0.20.1.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.20.1.apk)**.
+   **[yoreader-0.20.2.apk](https://github.com/jorgonzalez/yoreader/raw/main/releases/yoreader-0.20.2.apk)**.
 2. Open the downloaded file. Android asks to allow installing apps from that
    source (the browser or Files app): allow it, go back and tap **Install**.
 3. Open yoreader and add a source: the menu (☰) → **Add source**, then a site or
@@ -26,15 +26,15 @@ To update, install a newer APK the same way; your sources and articles are kept.
 What's in each version: [CHANGELOG.md](CHANGELOG.md). All versions are in
 [releases/](releases/).
 
-SHA-256 of `yoreader-0.20.1.apk`:
+SHA-256 of `yoreader-0.20.2.apk`:
 
 ```
-a80bb0c95382fde0b5852fd4694be4adc3a1a609673d050e3c10f6ed6a31b64d
+ff0fc484a858bfc87690d04706819aa8611f914a224ad5ca6f61d50ca63219e9
 ```
 
-To check a download, compare it with the output of `shasum -a 256 yoreader-0.20.1.apk`
-(macOS), `sha256sum yoreader-0.20.1.apk` (Linux) or
-`Get-FileHash yoreader-0.20.1.apk` (Windows PowerShell).
+To check a download, compare it with the output of `shasum -a 256 yoreader-0.20.2.apk`
+(macOS), `sha256sum yoreader-0.20.2.apk` (Linux) or
+`Get-FileHash yoreader-0.20.2.apk` (Windows PowerShell).
 
 ## Features
 

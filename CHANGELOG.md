@@ -5,7 +5,7 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.20.3 - 2027-01-02
 
 - Clean up gets the whole article on elpais.com again when it is marked as for
   subscribers: since 0.20.1 only the first lines were shown, although the page brings

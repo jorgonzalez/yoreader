@@ -230,16 +230,71 @@ object SpeechText {
      * [text] as handed to the voice in [language] (a voice id such as "es" or "pt-BR"):
      * [forVoice], with energy units said in words ([unitWords]), Italian names
      * spelled the way they sound ([ItalianNames]) and Spanish respellings
-     * ([spanishRespellings]: acronyms said as a word, a silent h), without the brackets of
-     * a changed first letter ([bracketedStarts]), and the way back to [text]'s offsets
+     * ([spanishRespellings]: acronyms said as a word, a silent h), centuries in digits
+     * ([centuries]), without the brackets of a changed first letter ([bracketedStarts]), and the way back to [text]'s offsets
      * for the highlight and following.
      */
     fun spoken(text: String, language: String): Spoken =
         respell(
             forVoice(text, language),
             unitWords(text, language) + ItalianNames.respellings(text, language) +
-                spanishRespellings(text, language) + bracketedStarts(text),
+                spanishRespellings(text, language) + centuries(text, language) + bracketedStarts(text),
         )
+
+    /** A Roman numeral from 1 to 39, as a whole word. */
+    private const val CENTURY = "(?<![\\p{L}\\p{N}])(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3})(?![\\p{L}\\p{N}])"
+
+    private val CENTURY_NUMBER = Regex(CENTURY, RegexOption.IGNORE_CASE)
+
+    /** "siglo IX", "siglo VIII al IX", "siglos IX, X y XI"; in small letters too, as pages with small capitals have them. */
+    private val SPANISH_CENTURIES = Regex(
+        "(?<![\\p{L}\\p{N}])siglo(?:" +
+            "s\\s+$CENTURY(?:(?:\\s*[,–—-]\\s*|,?\\s+(?:y|e|o|u|a|al)\\s+)(?:el\\s+)?$CENTURY)*|" +
+            "\\s+$CENTURY(?:(?:\\s*[–—-]\\s*|\\s+al\\s+)$CENTURY)?)",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** "IX century", "IX and X centuries"; not a lone "I", which is a word. */
+    private val ENGLISH_CENTURIES = Regex(
+        "(?!I(?![\\p{L}\\p{N}]))$CENTURY(?:(?:\\s*[,–—-]\\s*|,?\\s+(?:and|or|to)\\s+)(?:the\\s+)?$CENTURY)*" +
+            "(?=[\\s-]+[Cc]entur(?:y|ies)(?!\\p{L}))",
+    )
+
+    /**
+     * Roman numerals of centuries in [text] in digits, as ranges of [text] and their
+     * replacement: "siglos IX y X" → "siglos 9 y 10", "IX century" → "9th century". The
+     * voices know some numerals and read others as letters or a word ("ix"), depending
+     * on the words around. Only Spanish and English, the voices this was checked with.
+     */
+    private fun centuries(text: String, language: String): List<Pair<IntRange, String>> {
+        val lang = language.substringBefore('-')
+        val found = when (lang) {
+            "es" -> SPANISH_CENTURIES
+            "en" -> ENGLISH_CENTURIES
+            else -> return emptyList()
+        }
+        return found.findAll(text).flatMap { m ->
+            CENTURY_NUMBER.findAll(m.value).map { n ->
+                val number = romanValue(n.value)
+                val at = m.range.first
+                (at + n.range.first..at + n.range.last) to if (lang == "en") englishOrdinal(number) else number.toString()
+            }
+        }.toList()
+    }
+
+    /** The value of a Roman numeral made of I, V and X. */
+    private fun romanValue(numeral: String): Int {
+        val digits = numeral.uppercase().map { if (it == 'X') 10 else if (it == 'V') 5 else 1 }
+        return digits.withIndex().sumOf { (i, d) -> if (d < (digits.getOrNull(i + 1) ?: 0)) -d else d }
+    }
+
+    private fun englishOrdinal(n: Int): String = n.toString() + when {
+        n in 11..13 -> "th"
+        n % 10 == 1 -> "st"
+        n % 10 == 2 -> "nd"
+        n % 10 == 3 -> "rd"
+        else -> "th"
+    }
 
     /**
      * The start of a word in brackets, as quotes mark a letter they changed: "[T]he".

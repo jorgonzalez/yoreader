@@ -373,6 +373,18 @@ class SpeechTextTest {
     }
 
     @Test
+    fun aNumberTheSpanishVoiceSkipsIsSaid() {
+        // forococheselectricos.com: "más de 10 año" (sic) was left out by the voice.
+        assertEquals("Llevamos más de 10 Año criticando", SpeechText.spoken("Llevamos más de 10 año criticando", "es").text)
+        assertEquals("2,5 Kilómetro, 1.000\u00A0Día y 21 Hectárea", SpeechText.forVoice("2,5 kilómetro, 1.000\u00A0día y 21 hectárea", "es-ES"))
+        // What the voice says right, and other languages, stay.
+        for (same in listOf("1 año", "10 años", "10 mes", "el año", "10, año")) {
+            assertEquals(same, SpeechText.forVoice(same, "es"))
+        }
+        assertEquals("10 año", SpeechText.forVoice("10 año", "pt-BR"))
+    }
+
+    @Test
     fun aBracketedFirstLetterIsSaidAsPartOfItsWord() {
         val text = "He wrote: “[T]he sheer size” and [w]e agreed."
         val spoken = SpeechText.spoken(text, "en")

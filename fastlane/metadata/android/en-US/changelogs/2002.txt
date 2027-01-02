@@ -1,0 +1,1 @@
+- Read aloud in Spanish no longer skips a number before "año", "día", "kilómetro" or "hectárea" in the singular ("más de 10 año"): the voice left both words out

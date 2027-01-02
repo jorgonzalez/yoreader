@@ -5,7 +5,7 @@ The build number (Android `versionCode`) is set there too, from 0.15.0 on as
 major * 10000 + minor * 100 + patch (before, it was the number of git commits), and
 every build records its commit id; both show at the bottom of the side menu.
 
-## Unreleased
+## 0.20.2 - 2027-01-02
 
 - Read aloud in Spanish no longer skips a number before "año", "día", "kilómetro" or
   "hectárea" in the singular ("más de 10 año", a typo on forococheselectricos.com): the

@@ -31,7 +31,8 @@ suspend fun loadedPage(view: WebView): LoadedPage? {
 /**
  * Cleans a page by loading it in an invisible WebView, as a browser would. For sites
  * that refuse [ArticleCleaner]'s own download (HTTP 403, Cloudflare's browser check)
- * but let browsers in. Slower (a few seconds), so only a fallback.
+ * but let browsers in, and for subscriber-only articles that a site's own scripts open
+ * to the visitor (abc.es). Slower (a few seconds), so only a fallback.
  */
 class BrowserCleaner(private val context: Context) {
 
@@ -61,11 +62,15 @@ class BrowserCleaner(private val context: Context) {
                 // Pages full of ads may never quite "finish": don't wait forever for that.
                 withTimeoutOrNull(FIRST_LOOK_MS) { finished.receive() }
                 // A browser check replaces itself with the article after a moment: keep looking.
-                while (result !is CleanResult.Success) {
+                // So does a closed article that the page opens, but not for long: most stay closed.
+                var closedLooks = 0
+                while (true) {
                     loadedPage(view)?.let { page ->
                         result = withContext(Dispatchers.Default) { ArticleCleaner.extract(page.html, page.url) }
                     }
-                    if (result !is CleanResult.Success) delay(RETRY_MS)
+                    val success = result as? CleanResult.Success
+                    if (success != null && (!success.partial || ++closedLooks >= CLOSED_LOOKS)) break
+                    delay(RETRY_MS)
                 }
             }
             result as? CleanResult.Success
@@ -79,5 +84,7 @@ class BrowserCleaner(private val context: Context) {
         const val TIMEOUT_MS = 20_000L
         const val FIRST_LOOK_MS = 8_000L
         const val RETRY_MS = 1_500L
+        /** How many times to look at a subscriber-only article that is still closed. */
+        const val CLOSED_LOOKS = 4
     }
 }

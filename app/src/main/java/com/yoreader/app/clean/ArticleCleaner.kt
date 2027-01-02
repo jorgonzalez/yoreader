@@ -22,9 +22,10 @@ import java.net.UnknownHostException
 sealed interface CleanResult {
     /**
      * [html] keeps images and links for display; [text] is paragraphs separated by blank
-     * lines; [title] is the page's headline when Readability found one.
+     * lines; [title] is the page's headline when Readability found one. [partial]: a
+     * subscriber-only page that kept part of its text closed, so this is only the free part.
      */
-    data class Success(val html: String, val text: String, val title: String? = null) : CleanResult
+    data class Success(val html: String, val text: String, val title: String? = null, val partial: Boolean = false) : CleanResult
     /** [blocked]: the site refused our download but may let a browser in. */
     data class Failure(val message: String, val blocked: Boolean = false) : CleanResult
 }
@@ -446,29 +447,45 @@ class ArticleCleaner(private val client: OkHttpClient) {
          * `hidden` element that only subscribers' pages show; Readability chose it (the
          * most text) and then nothing was left to read. Without it, Readability takes
          * what non-subscribers see: the first paragraph. Only that is shown, with no note
-         * about the rest.
+         * about the rest. True when that took out a good piece of text.
          */
-        private fun removeHidden(document: Document) {
-            document.select(HIDDEN).remove()
+        private fun removeHidden(document: Document): Boolean {
+            val hidden = document.select(HIDDEN)
+            val closed = hidden.any { it.text().length >= MIN_TEXT_CHARS }
+            hidden.remove()
+            return closed
         }
 
         /**
          * Removes the offer that takes the paid part's place (elpais.com's
          * #ctn_freemium_article: "6,99€: 1 año de EL PAÍS…", which Readability kept as
-         * text) and, when there is one, the parts that schema.org's data names as not
-         * free: `"hasPart": {"isAccessibleForFree": false, "cssSelector": ".a_b_wall"}` on
+         * text) and, when the page is [closed] or there is an offer, the parts that
+         * schema.org's data names as not free: `"hasPart": {"isAccessibleForFree": false, "cssSelector": ".a_b_wall"}` on
          * elpais.com. Its page hides that part with a class, not with [HIDDEN], and cuts it
          * off in the middle of a link, so the reader showed `lo.html" target="_self" …>`
          * and the loose labels of a chart. A subscriber's page (cleaned from a logged-in
-         * browser) has no offer, so its paid part stays.
+         * browser) has no offer, so its paid part stays. So does one the page opens to
+         * everyone with its scripts: abc.es names its paid parts "paywall", which isn't an
+         * offer. True when something was removed.
          */
-        private fun removePaidParts(document: Document) {
+        private fun removePaidParts(document: Document, closed: Boolean): Boolean {
+            val paid = paidParts(document)
             val offers = document.select("[class], [id]").filter { e ->
-                e.tagName() != "body" && named(e, SUBSCRIBE_BOX) &&
+                e.tagName() != "body" && named(e, SUBSCRIBE_BOX) && e !in paid &&
                     e.text().length < SUBSCRIBE_BOX_MAX_CHARS && e.selectFirst("article") == null
             }
-            if (offers.isEmpty()) return
+            if (offers.isEmpty() && !closed) {
+                // Its box would stand apart, and Readability leave out a short text before it.
+                paid.forEach { it.unwrap() }
+                return false
+            }
             offers.forEach { it.remove() }
+            paid.forEach { it.remove() }
+            return offers.isNotEmpty() || paid.isNotEmpty()
+        }
+
+        /** The elements that schema.org's data on the page names as not free. */
+        private fun paidParts(document: Document): Set<Element> {
             val parts = document.select("script[type=application/ld+json]").flatMap { script ->
                 try {
                     schemaItems(JSONArray("[" + script.data() + "]"))
@@ -482,16 +499,18 @@ class ArticleCleaner(private val client: OkHttpClient) {
                     else -> emptyList()
                 }
             }
+            val found = mutableSetOf<Element>()
             for (part in parts) {
                 if (part.optString("isAccessibleForFree").lowercase() != "false") continue
                 val selector = part.optString("cssSelector").trim()
                 if (selector.isEmpty()) continue
                 try {
-                    document.select(selector).remove()
+                    found += document.select(selector)
                 } catch (e: Exception) {
                     // A selector jsoup can't read: leave the page as it is.
                 }
             }
+            return found
         }
 
         private val SUBSCRIBE_BOX = Regex("(?i)freemium|paywall")
@@ -598,9 +617,10 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 audioEpisode(document)?.let { return it }
                 val subscriberOnly = isSubscriberOnly(document)
                 val subtitle = subtitle(document)
+                var partial = false
                 if (subscriberOnly) {
-                    removeHidden(document)
-                    removePaidParts(document)
+                    val closed = removeHidden(document)
+                    partial = removePaidParts(document, closed) || closed
                 }
                 removeConsentDialogs(document)
                 removeAdBoxes(document)
@@ -630,7 +650,7 @@ class ArticleCleaner(private val client: OkHttpClient) {
                         text = "$subtitle\n\n$text"
                     }
                 }
-                CleanResult.Success(html, text, title)
+                CleanResult.Success(html, text, title, partial)
             } catch (e: Exception) {
                 CleanResult.Failure("Couldn't read this page")
             }

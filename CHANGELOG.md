@@ -22,6 +22,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud always spells "AI" and "IA" (artificial intelligence); before a word with
   a capital ("La IA Claude", "THE AI RACE") they were read as a word.
 
+- Clean up gets the whole article on sites that mark it as for subscribers but open it
+  to visitors once the page loads (abc.es): only the first lines were shown. If the page
+  keeps it closed, the free part is shown, as before.
+
 ## 0.20.0 - 2026-12-26
 
 - Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):

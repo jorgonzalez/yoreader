@@ -19,6 +19,9 @@ every build records its commit id; both show at the bottom of the side menu.
   ("siglos IX y X", "the IX century"), also in small capitals; some were read as
   letters or as a word, depending on the numeral.
 
+- Read aloud always spells "AI" and "IA" (artificial intelligence); before a word with
+  a capital ("La IA Claude", "THE AI RACE") they were read as a word.
+
 ## 0.20.0 - 2026-12-26
 
 - Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):

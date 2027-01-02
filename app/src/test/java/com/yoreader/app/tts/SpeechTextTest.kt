@@ -356,6 +356,23 @@ class SpeechTextTest {
     }
 
     @Test
+    fun artificialIntelligenceIsSpelled() {
+        val text = "La IA Claude, una AI (IA)."
+        val spoken = SpeechText.spoken(text, "es-ES")
+        assertEquals("La I.A. Claude, una A.I. (I.A.).", spoken.text)
+        assertEquals(text.indexOf("Claude"), spoken.original(spoken.text.indexOf("Claude")))
+        assertEquals("THE A I Race, an A I-based tool, I A", SpeechText.spoken("THE AI RACE, an AI-based tool, IA", "en-US").text)
+        // Already spelled, or other words.
+        for (same in listOf("AI's future, AIs", "OpenAI, AI4, Ia, ia, MIA")) {
+            assertEquals(same, SpeechText.spoken(same, "en").text)
+        }
+        // In capitals, "AI" can be a word in Italian or French.
+        assertEquals("Fondi AI Comuni", SpeechText.spoken("FONDI AI COMUNI", "it").text)
+        assertEquals("J'AI VU", SpeechText.spoken("J'AI VU", "fr").text)
+        assertEquals("L'A I generativa", SpeechText.spoken("L'AI generativa", "it").text)
+    }
+
+    @Test
     fun aBracketedFirstLetterIsSaidAsPartOfItsWord() {
         val text = "He wrote: “[T]he sheer size” and [w]e agreed."
         val spoken = SpeechText.spoken(text, "en")

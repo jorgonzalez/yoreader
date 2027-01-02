@@ -231,15 +231,45 @@ object SpeechText {
      * [forVoice], with energy units said in words ([unitWords]), Italian names
      * spelled the way they sound ([ItalianNames]) and Spanish respellings
      * ([spanishRespellings]: acronyms said as a word, a silent h), centuries in digits
-     * ([centuries]), without the brackets of a changed first letter ([bracketedStarts]), and the way back to [text]'s offsets
+     * ([centuries]), "AI" and "IA" spelled ([spelledAi]), without the brackets of a changed first letter ([bracketedStarts]), and the way back to [text]'s offsets
      * for the highlight and following.
      */
     fun spoken(text: String, language: String): Spoken =
         respell(
             forVoice(text, language),
             unitWords(text, language) + ItalianNames.respellings(text, language) +
-                spanishRespellings(text, language) + centuries(text, language) + bracketedStarts(text),
+                spanishRespellings(text, language) + centuries(text, language) +
+                spelledAi(text, language) + bracketedStarts(text),
         )
+
+    /** "AI" and "IA" (artificial intelligence), on their own: not "AI's" or "AIs", which voices spell. */
+    private val AI = Regex("(?<![\\p{L}\\p{N}])(?:AI|IA)(?![\\p{L}\\p{N}]|['’]\\p{L})")
+
+    /** Languages where "ai" is a word ("aiuti ai comuni", "j'ai"), so "AI" may be it in a text all in capitals. */
+    private val AI_IS_A_WORD = setOf("it", "fr", "ro", "pt")
+
+    /** A word in capitals just before (or the "J'" of "J'AI") or just after. */
+    private val CAPITALS_BEFORE = Regex("(?<!\\p{L})(?:\\p{Lu}{2,}\\s+|J['’])$")
+    private val CAPITALS_AFTER = Regex("^\\s+\\p{Lu}{2,}(?!\\p{L})")
+
+    /**
+     * Each [AI] of [text] with its letters apart, so it's always spelled: voices said it
+     * as a word before a capital ("La IA Claude", "THE AI RACE"), and the English one
+     * always did with "IA". Spanish gets "I.A.", said just as the voice spells it (with
+     * a space, the letters run together); others get "A I", as the English voice takes
+     * the dots before a capital for the end of a sentence.
+     */
+    private fun spelledAi(text: String, language: String): List<Pair<IntRange, String>> {
+        val lang = language.substringBefore('-')
+        return AI.findAll(text).filterNot { m ->
+            m.value == "AI" && lang in AI_IS_A_WORD &&
+                (CAPITALS_BEFORE.containsMatchIn(text.substring(0, m.range.first)) ||
+                    CAPITALS_AFTER.containsMatchIn(text.substring(m.range.last + 1)))
+        }.map { m ->
+            val (a, b) = m.value.toList()
+            m.range to if (lang == "es") "$a.$b." else "$a $b"
+        }.toList()
+    }
 
     /** A Roman numeral from 1 to 39, as a whole word. */
     private const val CENTURY = "(?<![\\p{L}\\p{N}])(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3})(?![\\p{L}\\p{N}])"

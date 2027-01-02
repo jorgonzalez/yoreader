@@ -87,9 +87,9 @@ Everything below works and is in version 0.20.2.
   invisible browser view instead. The page's subtitle is kept above the text, and the
   whole headline is the title. A podcast or radio episode's page shows the episode's
   title, summary and a link to the audio.
-  Subscriber-only articles show what the page itself shows a visitor: the part anyone can
-  read, or all of it on sites that open it once the page loads (abc.es). Subscribers who
-  log in on the original page and clean it up there get the whole article.
+  Subscriber-only articles show the part anyone can read, or all of it on sites that open
+  it once the page loads (abc.es) or send the whole text with the page (elpais.com).
+  Subscribers who log in on the original page and clean it up there get the whole article.
 - **Read aloud:** 15 languages (those with a voice on the phone, chosen in Options),
   detected per article, with a speed per language. The
   paragraph being read is highlighted and followed, and the minutes left are shown. Keeps reading with the screen

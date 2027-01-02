@@ -523,12 +523,45 @@ class ArticleCleanerTest {
     """.trimIndent()
 
     @Test
-    fun subscriberOnlyArticlesDropThePaidPartTheSchemaNames() {
-        // elpais.com: the paid part is hidden with a class and cut off in the middle of a link.
-        val result = ArticleCleaner.extract(paidPage(offer + wall).toByteArray(), "https://example.es/noticia") as CleanResult.Success
-        assertTrue(result.text.endsWith("por la recalificación."))
+    fun aPaidPartThePageSendsIsKeptAndRepaired() {
+        // elpais.com: the rest of the article is hidden with a class and starts in the middle of a link.
+        val start = "<p>La Comisión Europea amenaza con dejar fuera de juego los planes del club, movidos por:</p>"
+        val page = paidPage(start + offer + "<div id=\"ad\"></div>" + wall +
+            "<div style=\"display:none\">${"Un aviso oculto que no es del artículo. ".repeat(10)}</div>")
+        val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertFalse(result.partial)
+        assertTrue("movidos por: la inteligencia artificial." in result.text)
+        assertTrue("Párrafo número 6" in result.text)
         assertFalse("target=" in result.html)
         assertFalse("Principales variables" in result.html)
+        assertFalse("oferta" in result.html)
+        assertFalse("aviso oculto" in result.html)
+    }
+
+    @Test
+    fun aPaidPartThatStartsANewParagraphIsNotJoined() {
+        val page = paidPage("<p>Primera parte del artículo, que termina aquí.</p>$offer<div class=\"a_b_wall _dn\">$body</div>")
+        val result = ArticleCleaner.extract(page.toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue("termina aquí.\n\nPárrafo número 1" in result.text)
+    }
+
+    @Test
+    fun theDotsThePageAddsToTheFreePartAreDropped() {
+        fun text(end: String, next: String) = (ArticleCleaner.extract(
+            paidPage("<p>Primera parte del artículo, $end</p>$offer<div class=\"a_b_wall _dn\"><p>$next</p>$body</div>").toByteArray(),
+            "https://example.es/noticia"
+        ) as CleanResult.Success).text
+        assertTrue("que termina aquí.\n\nSé que" in text("que termina aquí....", "Sé que suena un poco místico."))
+        assertTrue("que sigue en la otra mitad" in text("que sigue...", "en la otra mitad."))
+        // The author's own.
+        assertTrue("y entonces...\n\nSé que" in text("y entonces...", "Sé que suena un poco místico."))
+    }
+
+    @Test
+    fun anOfferWithoutThePaidPartMeansTheArticleIsPartial() {
+        val result = ArticleCleaner.extract(paidPage(offer).toByteArray(), "https://example.es/noticia") as CleanResult.Success
+        assertTrue(result.partial)
+        assertTrue(result.text.endsWith("por la recalificación."))
         assertFalse("oferta" in result.html)
     }
 

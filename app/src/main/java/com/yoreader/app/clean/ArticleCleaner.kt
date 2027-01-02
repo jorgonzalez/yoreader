@@ -12,6 +12,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Entities
+import org.jsoup.nodes.TextNode
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -447,11 +448,16 @@ class ArticleCleaner(private val client: OkHttpClient) {
          * `hidden` element that only subscribers' pages show; Readability chose it (the
          * most text) and then nothing was left to read. Without it, Readability takes
          * what non-subscribers see: the first paragraph. Only that is shown, with no note
-         * about the rest. True when that took out a good piece of text.
+         * about the rest. True when that took out a good piece of the article: of its [paid]
+         * parts, when the page names them (elpais.com also hides long texts that aren't
+         * the article's), or of any text.
          */
-        private fun removeHidden(document: Document): Boolean {
+        private fun removeHidden(document: Document, paid: Set<Element>): Boolean {
             val hidden = document.select(HIDDEN)
-            val closed = hidden.any { it.text().length >= MIN_TEXT_CHARS }
+            val closed = hidden.any { e ->
+                e.text().length >= MIN_TEXT_CHARS &&
+                    (paid.isEmpty() || paid.any { it == e || it in e.parents() || e in it.parents() })
+            }
             hidden.remove()
             return closed
         }
@@ -459,30 +465,66 @@ class ArticleCleaner(private val client: OkHttpClient) {
         /**
          * Removes the offer that takes the paid part's place (elpais.com's
          * #ctn_freemium_article: "6,99€: 1 año de EL PAÍS…", which Readability kept as
-         * text) and, when the page is [closed] or there is an offer, the parts that
-         * schema.org's data names as not free: `"hasPart": {"isAccessibleForFree": false, "cssSelector": ".a_b_wall"}` on
-         * elpais.com. Its page hides that part with a class, not with [HIDDEN], and cuts it
-         * off in the middle of a link, so the reader showed `lo.html" target="_self" …>`
-         * and the loose labels of a chart. A subscriber's page (cleaned from a logged-in
-         * browser) has no offer, so its paid part stays. So does one the page opens to
-         * everyone with its scripts: abc.es names its paid parts "paywall", which isn't an
-         * offer. True when something was removed.
+         * text) and, when the page is [closed], the parts that schema.org's data names as
+         * not free: `"hasPart": {"isAccessibleForFree": false, "cssSelector": ".a_b_wall"}`.
+         * Otherwise those parts stay: abc.es opens them to everyone with its scripts, and
+         * elpais.com sends the rest of the article in them (see [joinPaidPart]). True when
+         * part of the article is missing.
          */
-        private fun removePaidParts(document: Document, closed: Boolean): Boolean {
-            val paid = paidParts(document)
+        private fun removePaidParts(document: Document, paid: Set<Element>, closed: Boolean): Boolean {
             val offers = document.select("[class], [id]").filter { e ->
                 e.tagName() != "body" && named(e, SUBSCRIBE_BOX) && e !in paid &&
                     e.text().length < SUBSCRIBE_BOX_MAX_CHARS && e.selectFirst("article") == null
             }
-            if (offers.isEmpty() && !closed) {
-                // Its box would stand apart, and Readability leave out a short text before it.
-                paid.forEach { it.unwrap() }
-                return false
-            }
             offers.forEach { it.remove() }
-            paid.forEach { it.remove() }
-            return offers.isNotEmpty() || paid.isNotEmpty()
+            if (closed) {
+                paid.forEach { if (it.parent() != null) it.remove() }
+                return offers.isNotEmpty() || paid.isNotEmpty()
+            }
+            for (part in paid) {
+                if (part.parent() == null) continue // hidden, and already taken out
+                part.select(CHART_LABELS).remove()
+                joinPaidPart(part)
+                // Its box would stand apart, and Readability leave out a short text before it.
+                part.unwrap()
+            }
+            return offers.isNotEmpty() && paid.isEmpty()
         }
+
+        /**
+         * elpais.com splits an article in the middle of a sentence, even inside a link's
+         * tag: the free part ends with "…del crecimiento actual:" and the paid [part] starts
+         * with `lo.html" target="_self" …> la inteligencia artificial`. Drops the piece of
+         * the tag and puts the two halves of the paragraph together again. The "..." the page
+         * may add to the free part ("está acabándose....") goes too.
+         */
+        private fun joinPaidPart(part: Element) {
+            val second = part.children().firstOrNull()?.takeIf { it.tagName() == "p" } ?: return
+            val start = second.childNodes().firstOrNull() as? TextNode ?: return
+            val text = start.wholeText
+            val rest = text.replaceFirst(CUT_TAG, "")
+            start.text(rest)
+            val split = rest != text || rest.trimStart().firstOrNull()?.isLowerCase() == true
+            val first = generateSequence(part.previousElementSibling()) { it.previousElementSibling() }
+                .firstOrNull { it.hasText() }?.takeIf { it.tagName() == "p" } ?: return
+            val end = first.childNodes().lastOrNull() as? TextNode
+            if (end != null) {
+                val kept = end.wholeText.trimEnd().removeSuffix("...")
+                // After a whole sentence they are the page's; elsewhere they can be the author's.
+                if (split || kept.lastOrNull()?.let { it in SENTENCE_ENDS } == true) end.text(kept)
+            }
+            if (!split || first.text().trimEnd().lastOrNull()?.let { it in SENTENCE_ENDS } != false) return
+            first.appendText(" ")
+            second.childNodesCopy().forEach { first.appendChild(it) }
+            second.remove()
+        }
+
+        /** The end of a tag that was cut in two: `lo.html" target="_self" rel="">`. */
+        private val CUT_TAG = Regex("^[^<>\"]*\"(?:\\s+[\\w-]+=\"[^\"]*\")*\\s*>\\s*")
+        private const val SENTENCE_ENDS = ".!?…"
+
+        /** The loose labels of an ai2html chart, which mean nothing without the drawing. */
+        private const val CHART_LABELS = "p[class^=g-pstyle]"
 
         /** The elements that schema.org's data on the page names as not free. */
         private fun paidParts(document: Document): Set<Element> {
@@ -619,8 +661,9 @@ class ArticleCleaner(private val client: OkHttpClient) {
                 val subtitle = subtitle(document)
                 var partial = false
                 if (subscriberOnly) {
-                    val closed = removeHidden(document)
-                    partial = removePaidParts(document, closed) || closed
+                    val paid = paidParts(document)
+                    val closed = removeHidden(document, paid)
+                    partial = removePaidParts(document, paid, closed) || closed
                 }
                 removeConsentDialogs(document)
                 removeAdBoxes(document)

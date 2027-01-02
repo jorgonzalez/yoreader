@@ -129,6 +129,7 @@ object SpeechText {
      * ("XIV") stay as they are.
      * Three-letter ones made of vowel, consonant, vowel ("UCO", "IVA", "UCI") become
      * "Uco", "Iva", "Uci", except "USA", which stays spelled.
+     * A singular the Spanish voice would skip after a number gets a capital ([SKIPPED_NOUN]).
      * The dot after an initial ("George W. Bush") is dropped, so there's no pause there,
      * and "[...]" / "(…)" marks of cut text are left out.
      */
@@ -146,9 +147,21 @@ object SpeechText {
                 val w = m.value
                 if (w == "USA") w else w[0] + w.substring(1).lowercase()
             }
+            out = SKIPPED_NOUN.replace(out) { m ->
+                val (number, space, noun) = m.destructured
+                if (number == "1") m.value else number + space + noun.replaceFirstChar { it.uppercaseChar() }
+            }
         }
         return out.replace(INITIAL_DOT, " ").replace(CUT_MARK) { " ".repeat(it.value.length) }
     }
+
+    /**
+     * A number and a singular noun that Google's Spanish voices leave out, both of them,
+     * without a word: "más de 10 año criticando" (a typo for "años") was read "más de
+     * criticando". With a capital ("10 Año") they're said as written. "1 año" is fine,
+     * as are other nouns tried ("10 mes", "10 metro").
+     */
+    private val SKIPPED_NOUN = Regex("(?<![\\p{L}\\p{N}.,])(\\d+(?:[.,]\\d+)*)([\\s\\u00A0]+)(año|día|kilómetro|hectárea)(?![\\p{L}\\p{N}])")
 
     /**
      * A Spanish three-letter acronym read as a word: consonant, vowel, consonant, not a

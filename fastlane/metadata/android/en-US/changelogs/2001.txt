@@ -1,0 +1,2 @@
+- Read aloud: centuries in Roman numerals ("siglos IX y X") said as numbers; "AI" and "IA" always spelled; a first letter in brackets ("[T]he") read as part of its word
+- Clean up: the whole article on sites that open it once the page loads (abc.es); no cut-off pieces of the paid part on elpais.com

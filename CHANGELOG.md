@@ -15,6 +15,10 @@ every build records its commit id; both show at the bottom of the side menu.
 - Read aloud says a word whose first letter is in brackets, as quotes often have it
   ("[T]he sheer…"), as a normal word: "The sheer…".
 
+- Read aloud says the Roman numerals of centuries as numbers in Spanish and English
+  ("siglos IX y X", "the IX century"), also in small capitals; some were read as
+  letters or as a word, depending on the numeral.
+
 ## 0.20.0 - 2026-12-26
 
 - Clean up leaves out Invibes ads placed inside the article (arquitecturaydiseno.es):

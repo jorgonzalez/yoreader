@@ -327,6 +327,35 @@ class SpeechTextTest {
     }
 
     @Test
+    fun romanNumeralsOfCenturiesAreSaidAsNumbers() {
+        fun es(text: String) = SpeechText.spoken(text, "es-ES").text
+        assertEquals("Los siglos 9 y 10.", es("Los siglos IX y X."))
+        assertEquals("los siglos 4, 5 y 6; siglos 19-20", es("los siglos IV, V y VI; siglos XIX-XX"))
+        assertEquals("Del siglo 8 al 9, el siglo 1 a. C. y el Siglo 21.", es("Del siglo VIII al IX, el siglo I a. C. y el SIGLO XXI."))
+        // In small letters, as pages with small capitals have them.
+        assertEquals("el siglo 9 y el siglo 14", es("el siglo ix y el siglo xiv"))
+        // Not initials after a century, other words, nor numerals elsewhere.
+        for (same in listOf("En el siglo pasado, Alfonso IX.", "un siglo y medio", "siglo viejo", "El siglo, IX")) {
+            assertEquals(same, es(same))
+        }
+        assertEquals("En el siglo 20, V  S  Naipaul", es("En el siglo XX, V. S. Naipaul"))
+
+        fun en(text: String) = SpeechText.spoken(text, "en-US").text
+        assertEquals("the 9th century", en("the IX century"))
+        assertEquals("the 1st, 2nd and 3rd centuries", en("the 1st, II and III centuries"))
+        assertEquals("the 11th to the 21st centuries", en("the XI to the XXI centuries"))
+        assertEquals("a 12th-century church", en("a XII-century church"))
+        assertEquals("Am I century old? Louis IX.", en("Am I century old? Louis IX."))
+
+        // Other languages are left alone, and offsets lead back to the text on screen.
+        assertEquals("IX secolo", SpeechText.spoken("IX secolo", "it").text)
+        val text = "Los siglos VIII y IX fueron así."
+        val spoken = SpeechText.spoken(text, "es")
+        assertEquals(text.indexOf("IX"), spoken.original(spoken.text.indexOf("9")))
+        assertEquals(text.indexOf("fueron"), spoken.original(spoken.text.indexOf("fueron")))
+    }
+
+    @Test
     fun aBracketedFirstLetterIsSaidAsPartOfItsWord() {
         val text = "He wrote: “[T]he sheer size” and [w]e agreed."
         val spoken = SpeechText.spoken(text, "en")

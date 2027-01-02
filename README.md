@@ -101,6 +101,7 @@ Everything below works and is in version 0.20.0.
   as one, and titles like "Sra." in full, with no pause after them.
   A first letter in brackets ("[T]he") is read as part of its word, and the Roman
   numerals of centuries ("siglos IX y X", "IX century") as numbers in Spanish and English.
+  "AI" and "IA" are always spelled.
   If the phone's voice stops answering, reading stops after 20 seconds and says so.
   Tap a paragraph to read aloud from it (or to jump there while listening).
 - **Sharing:** Share sends the title and link to any app (WhatsApp, Signal, email…).
